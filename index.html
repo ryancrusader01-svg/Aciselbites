@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <meta name="description" content="ACISELBITES — katalog makanan dan pemesanan online.">
+  <title>ACISELBITES | Pesan Makanan</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-icon">A</span><span>ACISEL<span class="accent">BITES</span><small>GOOD FOOD, GOOD MOOD</small></span></a><button id="open-cart" class="cart-pill">Keranjang <b id="cart-count">0</b></button></header>
+<main>
+<section class="hero"><div><p class="eyebrow">FRESH · DELICIOUS · MADE WITH CARE</p><h1>Rasa enak,<br><i>mood</i> lebih baik.</h1><p class="muted">Pilih menu favoritmu, masukkan ke keranjang, lalu pesan dengan mudah.</p><a class="cta" href="#menu">Lihat menu <span>↗</span></a></div><div class="hero-visual"><div class="food-emoji">🥪</div><span>MADE FRESH<br>FOR YOU</span></div></section>
+<section id="menu" class="menu-section"><div class="section-head"><div><p class="eyebrow">PILIHAN HARI INI</p><h2>Menu ACISELBITES</h2></div><p id="menu-count" class="muted"></p></div><div class="toolbar"><input id="search" type="search" placeholder="Cari menu..."><div id="filters" class="filters"><button class="filter active" data-category="Semua">Semua</button><button class="filter" data-category="Makanan">Makanan</button><button class="filter" data-category="Camilan">Camilan</button><button class="filter" data-category="Minuman">Minuman</button></div></div><div id="products" class="product-grid"></div></section>
+<section class="steps"><div><b>01</b><strong>Pilih menu</strong><small>Temukan makanan favoritmu</small></div><div><b>02</b><strong>Isi pesanan</strong><small>Lengkapi data pemesanan</small></div><div><b>03</b><strong>Konfirmasi</strong><small>Pesanan dikonfirmasi admin</small></div></section>
+</main><footer><b>ACISELBITES</b><span>© <span id="year"></span> ACISELBITES</span></footer>
+<dialog id="cart-dialog"><div class="dialog-head"><div><p class="eyebrow">PESANANMU</p><h2>Keranjang</h2></div><button id="close-cart" class="close">✕</button></div><div id="cart-items"></div><div class="total"><span>Total</span><b id="cart-total">Rp0</b></div>
+<form id="checkout"><label>Nama pemesan<input name="name" required maxlength="80" placeholder="Nama lengkap"></label><label>Nomor WhatsApp<input name="phone" required inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx"></label><label>Metode penerimaan<select name="fulfillment"><option value="Delivery">Diantar</option><option value="Pick up">Ambil sendiri</option></select></label><label>Alamat / catatan<textarea name="note" rows="3" maxlength="500" placeholder="Alamat pengantaran atau catatan"></textarea></label><button class="submit" type="submit">Kirim pesanan via WhatsApp</button><p class="notice">Versi awal ini mengirim pesanan ke WhatsApp. Pembayaran bank/QRIS dan dashboard admin akan diaktifkan setelah backend Supabase disiapkan.</p></form></dialog>
+<div id="toast" class="toast" role="status"></div><script src="config.js"></script><script src="app.js"></script>
+</body></html>
