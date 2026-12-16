@@ -1,0 +1,284 @@
+
+(() => {
+  const config = window.ACISELBITES_CONFIG || {};
+  const db = window.supabase.createClient(
+    config.supabaseUrl,
+    config.supabaseAnonKey
+  );
+
+  const $ = id => document.getElementById(id);
+
+  let products = [];
+
+  const money = value =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0
+    }).format(Number(value) || 0);
+
+  const escapeHTML = value =>
+    String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[c]);
+
+  function showMessage(id, text, error = false) {
+    const el = $(id);
+    el.textContent = text;
+    el.style.color = error ? "#b42318" : "#287044";
+  }
+
+  function showLogin() {
+    $("login-panel").hidden = false;
+    $("dashboard-panel").hidden = true;
+    $("logout-button").hidden = true;
+  }
+
+  function showDashboard(profile) {
+    $("login-panel").hidden = true;
+    $("dashboard-panel").hidden = false;
+    $("logout-button").hidden = false;
+    $("account-name").textContent =
+      profile.display_name || "Pemilik ACISELBITES";
+  }
+
+  async function checkLogin() {
+    const { data: { session } } = await db.auth.getSession();
+
+    if (!session) {
+      showLogin();
+      return;
+    }
+
+    const { data: profile, error } = await db
+      .from("profiles")
+      .select("display_name, role")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    if (error || !profile ||
+        !["owner", "admin"].includes(profile.role)) {
+      await db.auth.signOut();
+      showLogin();
+      showMessage(
+        "login-message",
+        "Akun tidak memiliki akses admin.",
+        true
+      );
+      return;
+    }
+
+    showDashboard(profile);
+    await loadProducts();
+  }
+
+  async function loadProducts() {
+    $("product-rows").innerHTML =
+      '<tr><td colspan="5">Memuat produk...</td></tr>';
+
+    const { data, error } = await db
+      .from("products")
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    if (error) {
+      $("product-rows").innerHTML =
+        '<tr><td colspan="5">Gagal memuat produk.</td></tr>';
+
+      showMessage(
+        "product-message",
+        "Gagal memuat: " + error.message,
+        true
+      );
+      return;
+    }
+
+    products = data || [];
+
+    $("total-products").textContent = products.length;
+    $("active-products").textContent =
+      products.filter(p => p.is_active).length;
+    $("out-products").textContent =
+      products.filter(p => Number(p.stock) <= 0).length;
+
+    $("product-rows").innerHTML = products.length
+      ? products.map(p => `
+        <tr>
+          <td>${escapeHTML(p.name)}</td>
+          <td>${money(p.price)}</td>
+          <td>${Number(p.stock) || 0}</td>
+          <td>${p.is_active ? "Aktif" : "Nonaktif"}</td>
+          <td>
+            <button type="button" data-edit="${escapeHTML(p.id)}">
+              Edit
+            </button>
+            <button type="button" data-delete="${escapeHTML(p.id)}">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="5">Belum ada produk.</td></tr>';
+  }
+
+  function resetForm() {
+    $("product-form").reset();
+    $("product-id").value = "";
+    $("product-active").checked = true;
+    $("product-order").value = "0";
+    $("save-product").textContent = "Simpan produk";
+    $("cancel-edit").hidden = true;
+  }
+
+  $("login-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    showMessage("login-message", "Memeriksa akun...");
+
+    const email = $("login-email").value.trim();
+    const password = $("login-password").value;
+
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      showMessage(
+        "login-message",
+        "Login gagal. Periksa email dan password.",
+        true
+      );
+      return;
+    }
+
+    await checkLogin();
+  });
+
+  $("logout-button").addEventListener("click", async () => {
+    await db.auth.signOut();
+    products = [];
+    showLogin();
+    $("login-password").value = "";
+  });
+
+  $("product-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const id = $("product-id").value;
+
+    const payload = {
+      name: $("product-name").value.trim(),
+      category: $("product-category").value,
+      price: Number($("product-price").value),
+      stock: Number($("product-stock").value),
+      description: $("product-description").value.trim(),
+      emoji: $("product-emoji").value.trim() || "🍽️",
+      sort_order: Number($("product-order").value),
+      is_active: $("product-active").checked
+    };
+
+    if (
+      !payload.name ||
+      !Number.isSafeInteger(payload.price) ||
+      payload.price < 0 ||
+      !Number.isSafeInteger(payload.stock) ||
+      payload.stock < 0 ||
+      !Number.isSafeInteger(payload.sort_order) ||
+      payload.sort_order < 0
+    ) {
+      showMessage(
+        "product-message",
+        "Periksa kembali nama, harga, stok, dan urutan.",
+        true
+      );
+      return;
+    }
+
+    $("save-product").disabled = true;
+    showMessage("product-message", "Menyimpan produk...");
+
+    const result = id
+      ? await db.from("products").update(payload).eq("id", id)
+      : await db.from("products").insert(payload);
+
+    $("save-product").disabled = false;
+
+    if (result.error) {
+      showMessage(
+        "product-message",
+        "Gagal menyimpan: " + result.error.message,
+        true
+      );
+      return;
+    }
+
+    showMessage("product-message", "Produk berhasil disimpan.");
+    resetForm();
+    await loadProducts();
+  });
+
+  $("product-rows").addEventListener("click", async event => {
+    const edit = event.target.closest("[data-edit]");
+    const remove = event.target.closest("[data-delete]");
+
+    if (edit) {
+      const p = products.find(
+        item => String(item.id) === edit.dataset.edit
+      );
+
+      if (!p) return;
+
+      $("product-id").value = p.id;
+      $("product-name").value = p.name || "";
+      $("product-category").value = p.category || "Makanan";
+      $("product-price").value = p.price ?? 0;
+      $("product-stock").value = p.stock ?? 0;
+      $("product-description").value = p.description || "";
+      $("product-emoji").value = p.emoji || "";
+      $("product-order").value = p.sort_order ?? 0;
+      $("product-active").checked = Boolean(p.is_active);
+
+      $("save-product").textContent = "Simpan perubahan";
+      $("cancel-edit").hidden = false;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    if (remove) {
+      const p = products.find(
+        item => String(item.id) === remove.dataset.delete
+      );
+
+      if (!p) return;
+
+      if (!window.confirm(`Hapus produk "${p.name}"?`)) return;
+
+      const { error } = await db
+        .from("products")
+        .delete()
+        .eq("id", p.id);
+
+      if (error) {
+        showMessage(
+          "product-message",
+          "Gagal menghapus: " + error.message,
+          true
+        );
+        return;
+      }
+
+      showMessage("product-message", "Produk berhasil dihapus.");
+      await loadProducts();
+    }
+  });
+
+  $("cancel-edit").addEventListener("click", resetForm);
+  $("refresh-products").addEventListener("click", loadProducts);
+
+  checkLogin();
+})();
