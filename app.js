@@ -389,10 +389,18 @@ const waLocationWindow = window.open("about:blank", "_blank");
 
       toast(`Pesanan ${order.order_number} berhasil disimpan.`);
 
-      if (waWindow) {
+           if (waWindow) {
         waWindow.location.href = waUrl;
       } else {
         window.location.href = waUrl;
+      }
+
+      if (fulfillment === "Delivery") {
+        if (waLocationWindow) {
+          waLocationWindow.location.href = waLocationUrl;
+        }
+      } else if (waLocationWindow) {
+        waLocationWindow.close();
       }
 
     } catch (error) {
