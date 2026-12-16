@@ -254,9 +254,14 @@
 
       if (result.error) throw result.error;
 
-      showMessage("product-message", "Produk berhasil disimpan.");
       resetForm();
-      await loadProducts();
+
+await loadProducts();
+
+showMessage(
+  "product-message",
+  "Produk berhasil disimpan."
+);
 
     } catch (error) {
       showMessage(
