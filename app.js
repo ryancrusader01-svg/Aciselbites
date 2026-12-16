@@ -219,13 +219,35 @@
     renderCart();
   });
 
-  // Tampilkan alamat hanya untuk Delivery.
+    // Pilihan metode penerimaan pesanan.
   function updateDeliveryFields() {
     const isDelivery = $("fulfillment").value === "Delivery";
 
     $("delivery-fields").hidden = !isDelivery;
     $("address").required = isDelivery;
 
+    document.querySelectorAll(".fulfillment-card").forEach(card => {
+      const selected = card.dataset.value === $("fulfillment").value;
+
+      card.classList.toggle("active", selected);
+      card.setAttribute("aria-pressed", String(selected));
+    });
+
+    if (!isDelivery) {
+      $("address").value = "";
+      $("maps-url").value = "";
+    }
+  }
+
+  document.querySelectorAll(".fulfillment-card").forEach(card => {
+    card.addEventListener("click", () => {
+      $("fulfillment").value = card.dataset.value;
+      updateDeliveryFields();
+    });
+  });
+
+  $("fulfillment").addEventListener("change", updateDeliveryFields);
+  updateDeliveryFields();
     if (!isDelivery) {
       $("address").value = "";
       $("maps-url").value = "";
