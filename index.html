@@ -80,14 +80,30 @@
     <b id="cart-total">Rp0</b>
   </div>
 
-  <form id="checkout">
-    <label>Nama pemesan
-      <input name="name" required maxlength="80" placeholder="Nama lengkap">
-    </label>
+ <div class="fulfillment-section">
+  <label class="fulfillment-title">03 · METODE PENERIMAAN</label>
 
-    <label>Nomor WhatsApp
-      <input name="phone" required inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx">
-    </label>
+  <div class="fulfillment-options">
+    <button type="button" class="fulfillment-card active"
+      data-value="Delivery">
+      <span class="fulfillment-icon">🛵</span>
+      <strong>Diantar</strong>
+      <small>Pesanan dikirim ke alamat Anda</small>
+    </button>
+
+    <button type="button" class="fulfillment-card"
+      data-value="Pick up">
+      <span class="fulfillment-icon">🛍️</span>
+      <strong>Ambil sendiri</strong>
+      <small>Ambil pesanan langsung di toko</small>
+    </button>
+  </div>
+
+  <select name="fulfillment" id="fulfillment" hidden>
+    <option value="Delivery" selected>Diantar</option>
+    <option value="Pick up">Ambil sendiri</option>
+  </select>
+</div>
 
     <label>Metode penerimaan
       <select name="fulfillment" id="fulfillment">
