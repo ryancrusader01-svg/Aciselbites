@@ -406,7 +406,8 @@ const waLocationWindow = window.open("about:blank", "_blank");
     } catch (error) {
       console.error("Checkout:", error);
 
-      if (waWindow) waWindow.close();
+            if (waWindow) waWindow.close();
+      if (waLocationWindow) waLocationWindow.close();
 
       toast(
         error.message && error.message.length < 180
