@@ -285,6 +285,22 @@
       $("product-emoji").value = p.emoji || "";
       $("product-order").value = p.sort_order ?? 0;
       $("product-active").checked = Boolean(p.is_active);
+$("product-active").checked = Boolean(p.is_active);
+
+// PREVIEW FOTO LAMA SAAT EDIT
+const preview = $("image-preview");
+
+if (p.image_path) {
+  const { data } = db.storage
+    .from("product-images")
+    .getPublicUrl(p.image_path);
+
+  preview.src = data.publicUrl;
+  preview.hidden = false;
+} else {
+  preview.hidden = true;
+  preview.removeAttribute("src");
+}
 
       $("save-product").textContent = "Simpan perubahan";
       $("cancel-edit").hidden = false;
