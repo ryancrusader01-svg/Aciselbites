@@ -125,7 +125,26 @@
       : '<tr><td colspan="5">Belum ada produk.</td></tr>';
   }
 
-  function resetForm() {
+  function resetForm() {$("product-image").addEventListener("change", event => {
+  const file = event.target.files[0];
+  const preview = $("image-preview");
+
+  if (!file) {
+    preview.hidden = true;
+    preview.removeAttribute("src");
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    alert("Pilih file gambar.");
+    event.target.value = "";
+    preview.hidden = true;
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
     $("product-form").reset();
     $("product-id").value = "";
     $("product-active").checked = true;
