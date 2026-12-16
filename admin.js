@@ -308,27 +308,49 @@ if (p.image_path) {
     }
 
     if (remove) {
-      const p = products.find(
-        item => String(item.id) === remove.dataset.delete
+  const p = products.find(
+    item => String(item.id) === remove.dataset.delete
+  );
+
+  if (!p) return;
+
+  if (!window.confirm(
+    `Yakin ingin menghapus produk "${p.name}"?`
+  )) return;
+
+  const { error } = await db
+    .from("products")
+    .delete()
+    .eq("id", p.id);
+
+  if (error) {
+    if (
+      error.code === "23503" ||
+      error.message.toLowerCase().includes("foreign key")
+    ) {
+      showMessage(
+        "product-message",
+        "Produk tidak dapat dihapus karena sudah memiliki riwayat pesanan. Silakan nonaktifkan produk.",
+        true
       );
-
-      if (!p || !window.confirm(`Hapus produk "${p.name}"?`)) return;
-
-      const { error } = await db
-        .from("products")
-        .delete()
-        .eq("id", p.id);
-
-      if (error) {
-        showMessage("product-message", error.message, true);
-        return;
-      }
-
-      showMessage("product-message", "Produk berhasil dihapus.");
-      await loadProducts();
+    } else {
+      showMessage(
+        "product-message",
+        "Gagal menghapus produk: " + error.message,
+        true
+      );
     }
-  });
+    return;
+  }
 
+  showMessage(
+    "product-message",
+    "Produk berhasil dihapus."
+  );
+
+  await loadProducts();
+}
+  });
   $("cancel-edit").addEventListener("click", resetForm);
   $("refresh-products").addEventListener("click", loadProducts);
 
