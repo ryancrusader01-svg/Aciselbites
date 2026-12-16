@@ -122,8 +122,8 @@
       throw new Error("File harus berupa gambar.");
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      throw new Error("Ukuran foto maksimal 5 MB.");
+    if (file.size > 25 * 1024 * 1024) {
+      throw new Error("Ukuran foto maksimal 25 MB.");
     }
 
     const extension = file.name.split(".").pop().toLowerCase();
@@ -158,7 +158,7 @@
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > 25  * 1024 * 1024) {
       alert("Ukuran foto maksimal 25 MB.");
       event.target.value = "";
       preview.hidden = true;
@@ -294,7 +294,6 @@ showMessage(
       $("product-emoji").value = p.emoji || "";
       $("product-order").value = p.sort_order ?? 0;
       $("product-active").checked = Boolean(p.is_active);
-$("product-active").checked = Boolean(p.is_active);
 
 // PREVIEW FOTO LAMA SAAT EDIT
 const preview = $("image-preview");
