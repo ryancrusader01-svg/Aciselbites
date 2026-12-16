@@ -237,8 +237,14 @@
     $("save-product").disabled = true;
 
     try {
-      const imageFile = $("product-image").files[0];
+      const imageInput = $("product-image");
+const imageFile = imageInput?.files?.[0] || null;
 
+if (!imageFile) {
+  alert("PEMERIKSAAN: Foto tidak terbaca.");
+} else {
+  alert("PEMERIKSAAN: Foto terbaca: " + imageFile.name);
+}
       if (imageFile) {
         showMessage("product-message", "Mengunggah foto...");
         payload.image_path = await uploadProductImage(imageFile);
