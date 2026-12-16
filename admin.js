@@ -159,7 +159,7 @@
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Ukuran foto maksimal 5 MB.");
+      alert("Ukuran foto maksimal 25 MB.");
       event.target.value = "";
       preview.hidden = true;
       return;
@@ -237,14 +237,6 @@
     $("save-product").disabled = true;
 
     try {
-      const imageInput = $("product-image");
-const imageFile = imageInput?.files?.[0] || null;
-
-if (!imageFile) {
-  alert("PEMERIKSAAN: Foto tidak terbaca.");
-} else {
-  alert("PEMERIKSAAN: Foto terbaca: " + imageFile.name);
-}
       if (imageFile) {
         showMessage("product-message", "Mengunggah foto...");
         payload.image_path = await uploadProductImage(imageFile);
