@@ -321,6 +321,7 @@
 
     // Siapkan tab WhatsApp agar tidak diblokir browser setelah proses database.
     const waWindow = window.open("about:blank", "_blank");
+const waLocationWindow = window.open("about:blank", "_blank");
 
     try {
       const { data: order, error } = await supabase.rpc(
