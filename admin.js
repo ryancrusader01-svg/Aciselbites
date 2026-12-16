@@ -7,7 +7,6 @@
   );
 
   const $ = id => document.getElementById(id);
-
   let products = [];
 
   const money = value =>
@@ -88,12 +87,7 @@
     if (error) {
       $("product-rows").innerHTML =
         '<tr><td colspan="5">Gagal memuat produk.</td></tr>';
-
-      showMessage(
-        "product-message",
-        "Gagal memuat: " + error.message,
-        true
-      );
+      showMessage("product-message", error.message, true);
       return;
     }
 
@@ -113,89 +107,91 @@
           <td>${Number(p.stock) || 0}</td>
           <td>${p.is_active ? "Aktif" : "Nonaktif"}</td>
           <td>
-            <button type="button" data-edit="${escapeHTML(p.id)}">
-              Edit
-            </button>
-            <button type="button" data-delete="${escapeHTML(p.id)}">
-              Hapus
-            </button>
+            <button type="button" data-edit="${escapeHTML(p.id)}">Edit</button>
+            <button type="button" data-delete="${escapeHTML(p.id)}">Hapus</button>
           </td>
         </tr>
       `).join("")
       : '<tr><td colspan="5">Belum ada produk.</td></tr>';
   }
-async function uploadProductImage(file) {
-  if (!file) return null;
 
-  if (!file.type.startsWith("image/")) {
-    throw new Error("File harus berupa gambar.");
+  async function uploadProductImage(file) {
+    if (!file) return null;
+
+    if (!file.type.startsWith("image/")) {
+      throw new Error("File harus berupa gambar.");
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Ukuran foto maksimal 5 MB.");
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+    const fileName =
+      `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+    const { data, error } = await db.storage
+      .from("product-images")
+      .upload(fileName, file, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if (error) throw error;
+    return data.path;
   }
 
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Ukuran foto maksimal 5 MB.");
-  }
+  $("product-image").addEventListener("change", event => {
+    const file = event.target.files[0];
+    const preview = $("image-preview");
 
-  const extension = file.name.split(".").pop().toLowerCase();
-  const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+    if (!file) {
+      preview.hidden = true;
+      preview.removeAttribute("src");
+      return;
+    }
 
-  const { data, error } = await db.storage
-    .from("product-images")
-    .upload(fileName, file, {
-      cacheControl: "3600",
-      upsert: false
-    });
+    if (!file.type.startsWith("image/")) {
+      alert("Pilih file gambar.");
+      event.target.value = "";
+      preview.hidden = true;
+      return;
+    }
 
-  if (error) throw error;
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Ukuran foto maksimal 5 MB.");
+      event.target.value = "";
+      preview.hidden = true;
+      return;
+    }
 
-  return data.path;
-}
-  function resetForm() {$("product-image").addEventListener("change", event => {
-  const file = event.target.files[0];
-  const preview = $("image-preview");
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+  });
 
-  if (!file) {
-    preview.hidden = true;
-    preview.removeAttribute("src");
-    return;
-  }
-
-  if (!file.type.startsWith("image/")) {
-    alert("Pilih file gambar.");
-    event.target.value = "";
-    preview.hidden = true;
-    return;
-  }
-
-  preview.src = URL.createObjectURL(file);
-  preview.hidden = false;
-});
+  function resetForm() {
     $("product-form").reset();
     $("product-id").value = "";
     $("product-active").checked = true;
     $("product-order").value = "0";
+    $("image-preview").hidden = true;
+    $("image-preview").removeAttribute("src");
     $("save-product").textContent = "Simpan produk";
+    $("save-product").disabled = false;
     $("cancel-edit").hidden = true;
   }
 
   $("login-form").addEventListener("submit", async event => {
     event.preventDefault();
-
     showMessage("login-message", "Memeriksa akun...");
 
-    const email = $("login-email").value.trim();
-    const password = $("login-password").value;
-
     const { error } = await db.auth.signInWithPassword({
-      email,
-      password
+      email: $("login-email").value.trim(),
+      password: $("login-password").value
     });
 
     if (error) {
-      showMessage(
-        "login-message",
-        "Login gagal. Periksa email dan password.",
-        true
-      );
+      showMessage("login-message", error.message, true);
       return;
     }
 
@@ -234,35 +230,41 @@ async function uploadProductImage(file) {
       !Number.isSafeInteger(payload.sort_order) ||
       payload.sort_order < 0
     ) {
-      showMessage(
-        "product-message",
-        "Periksa kembali nama, harga, stok, dan urutan.",
-        true
-      );
+      showMessage("product-message", "Periksa nama, harga, stok, dan urutan.", true);
       return;
     }
 
     $("save-product").disabled = true;
-    showMessage("product-message", "Menyimpan produk...");
 
-    const result = id
-      ? await db.from("products").update(payload).eq("id", id)
-      : await db.from("products").insert(payload);
+    try {
+      const imageFile = $("product-image").files[0];
 
-    $("save-product").disabled = false;
+      if (imageFile) {
+        showMessage("product-message", "Mengunggah foto...");
+        payload.image_path = await uploadProductImage(imageFile);
+      }
 
-    if (result.error) {
+      showMessage("product-message", "Menyimpan produk...");
+
+      const result = id
+        ? await db.from("products").update(payload).eq("id", id)
+        : await db.from("products").insert(payload);
+
+      if (result.error) throw result.error;
+
+      showMessage("product-message", "Produk berhasil disimpan.");
+      resetForm();
+      await loadProducts();
+
+    } catch (error) {
       showMessage(
         "product-message",
-        "Gagal menyimpan: " + result.error.message,
+        "Gagal: " + error.message,
         true
       );
-      return;
+    } finally {
+      $("save-product").disabled = false;
     }
-
-    showMessage("product-message", "Produk berhasil disimpan.");
-    resetForm();
-    await loadProducts();
   });
 
   $("product-rows").addEventListener("click", async event => {
@@ -288,7 +290,6 @@ async function uploadProductImage(file) {
 
       $("save-product").textContent = "Simpan perubahan";
       $("cancel-edit").hidden = false;
-
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -297,9 +298,7 @@ async function uploadProductImage(file) {
         item => String(item.id) === remove.dataset.delete
       );
 
-      if (!p) return;
-
-      if (!window.confirm(`Hapus produk "${p.name}"?`)) return;
+      if (!p || !window.confirm(`Hapus produk "${p.name}"?`)) return;
 
       const { error } = await db
         .from("products")
@@ -307,11 +306,7 @@ async function uploadProductImage(file) {
         .eq("id", p.id);
 
       if (error) {
-        showMessage(
-          "product-message",
-          "Gagal menghapus: " + error.message,
-          true
-        );
+        showMessage("product-message", error.message, true);
         return;
       }
 
