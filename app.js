@@ -219,7 +219,8 @@
     renderCart();
   });
 
-    // Pilihan metode penerimaan pesanan.
+
+  // Pilihan metode penerimaan pesanan.
   function updateDeliveryFields() {
     const isDelivery = $("fulfillment").value === "Delivery";
 
@@ -248,14 +249,7 @@
 
   $("fulfillment").addEventListener("change", updateDeliveryFields);
   updateDeliveryFields();
-    if (!isDelivery) {
-      $("address").value = "";
-      $("maps-url").value = "";
-    }
-  }
 
-  $("fulfillment").addEventListener("change", updateDeliveryFields);
-  updateDeliveryFields();
 
   // Checkout: simpan ke Supabase terlebih dahulu.
   $("checkout").addEventListener("submit", async e => {
