@@ -237,7 +237,11 @@
     $("save-product").disabled = true;
 
     try {
-      if (imageFile) {
+  const imageInput = $("product-image");
+  const imageFile = imageInput?.files?.[0] || null;
+
+  if (imageFile) {
+      
         showMessage("product-message", "Mengunggah foto...");
         payload.image_path = await uploadProductImage(imageFile);
       }
