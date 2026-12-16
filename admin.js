@@ -124,7 +124,31 @@
       `).join("")
       : '<tr><td colspan="5">Belum ada produk.</td></tr>';
   }
+async function uploadProductImage(file) {
+  if (!file) return null;
 
+  if (!file.type.startsWith("image/")) {
+    throw new Error("File harus berupa gambar.");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Ukuran foto maksimal 5 MB.");
+  }
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+  const { data, error } = await db.storage
+    .from("product-images")
+    .upload(fileName, file, {
+      cacheControl: "3600",
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  return data.path;
+}
   function resetForm() {$("product-image").addEventListener("change", event => {
   const file = event.target.files[0];
   const preview = $("image-preview");
