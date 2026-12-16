@@ -346,28 +346,40 @@ const waLocationWindow = window.open("about:blank", "_blank");
         throw new Error("Respons pesanan dari server tidak valid.");
       }
 
+      
       const message = [
-        `Halo ${config.storeName || "ACISELBITES"}, saya sudah membuat pesanan.`,
+        `Halo ${config.storeName || "Minci"}, saya sudah membuat pesanan.`,
         "",
         `Nomor pesanan: ${order.order_number}`,
         `Nama: ${name}`,
         `WhatsApp: ${phone}`,
         `Metode: ${fulfillment}`,
-        fulfillment === "Delivery" ? `Alamat: ${address}` : "",
-        fulfillment === "Delivery" && mapsUrl ? `Lokasi Google Maps: ${mapsUrl}` : "",
         note ? `Catatan: ${note}` : "",
         "",
         "RINCIAN PESANAN",
         ...lines,
         `Subtotal: ${money(order.subtotal)}`,
-        `Ongkos kirim: Menunggu konfirmasi admin`,
+        `Ongkos kirim: ${fulfillment === "Pick up" ? money(0) : "Menunggu konfirmasi admin"}`,
         `Total sementara: ${money(order.total)}`,
         "",
-        "Mohon konfirmasi pesanan dan ongkos kirim saya. Terima kasih."
+        "Mohon konfirmasi pesanan saya. Terima kasih."
       ].filter(Boolean).join("\n");
 
       const waUrl =
         `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+
+      const locationMessage = [
+        "LOKASI PENGANTARAN ACISELBITES",
+        "",
+        `Alamat: ${address}`,
+        mapsUrl ? `Link Google Maps: ${mapsUrl}` : "",
+        "",
+        "Mohon gunakan informasi ini untuk pengantaran pesanan."
+      ].filter(Boolean).join("\n");
+
+      const waLocationUrl =
+        `https://wa.me/${wa}?text=${encodeURIComponent(locationMessage)}`;
+
 
       cart.clear();
       renderCart();
