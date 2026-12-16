@@ -404,6 +404,9 @@
         locationButton.style.cssText =
           "position:fixed;bottom:75px;left:50%;transform:translateX(-50%);z-index:9999;background:#263d30;color:white;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:800;box-shadow:0 5px 20px #0003;white-space:nowrap;";
         document.body.appendChild(locationButton);
+                locationButton.addEventListener("click", () => {
+          locationButton.remove();
+        });
       }
 
     } catch (error) {
