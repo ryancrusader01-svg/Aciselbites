@@ -387,18 +387,23 @@
 
       toast(`Pesanan ${order.order_number} berhasil disimpan.`);
 
-           if (waWindow) {
+      
+
+      if (waWindow) {
         waWindow.location.href = waUrl;
       } else {
         window.location.href = waUrl;
       }
 
       if (fulfillment === "Delivery") {
-        if (waLocationWindow) {
-          waLocationWindow.location.href = waLocationUrl;
-        }
-      } else if (waLocationWindow) {
-        waLocationWindow.close();
+        const locationButton = document.createElement("a");
+        locationButton.href = waLocationUrl;
+        locationButton.target = "_blank";
+        locationButton.rel = "noopener";
+        locationButton.textContent = "Kirim Lokasi ke Minci";
+        locationButton.style.cssText =
+          "position:fixed;bottom:75px;left:50%;transform:translateX(-50%);z-index:9999;background:#263d30;color:white;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:800;box-shadow:0 5px 20px #0003;white-space:nowrap;";
+        document.body.appendChild(locationButton);
       }
 
     } catch (error) {
