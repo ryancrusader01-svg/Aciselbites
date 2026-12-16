@@ -410,7 +410,6 @@
       console.error("Checkout:", error);
 
             if (waWindow) waWindow.close();
-      if (waLocationWindow) waLocationWindow.close();
 
       toast(
         error.message && error.message.length < 180
