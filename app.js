@@ -11,6 +11,7 @@
   let products = [];
   const cart = new Map();
   let category = "Semua";
+  let submitting = false;
 
   const $ = id => document.getElementById(id);
 
@@ -218,8 +219,27 @@
     renderCart();
   });
 
-  $("checkout").addEventListener("submit", e => {
+  // Tampilkan alamat hanya untuk Delivery.
+  function updateDeliveryFields() {
+    const isDelivery = $("fulfillment").value === "Delivery";
+
+    $("delivery-fields").hidden = !isDelivery;
+    $("address").required = isDelivery;
+
+    if (!isDelivery) {
+      $("address").value = "";
+      $("maps-url").value = "";
+    }
+  }
+
+  $("fulfillment").addEventListener("change", updateDeliveryFields);
+  updateDeliveryFields();
+
+  // Checkout: simpan ke Supabase terlebih dahulu.
+  $("checkout").addEventListener("submit", async e => {
     e.preventDefault();
+
+    if (submitting) return;
 
     if (!cart.size) {
       toast("Keranjang masih kosong.");
@@ -231,38 +251,136 @@
       return;
     }
 
-    const data = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const data = new FormData(form);
 
     const name = String(data.get("name") || "").trim();
     const phone = String(data.get("phone") || "").trim();
     const fulfillment = String(data.get("fulfillment") || "");
+    const address = String(data.get("address") || "").trim();
+    const mapsUrl = String(data.get("maps_url") || "").trim();
     const note = String(data.get("note") || "").trim();
+
+    if (!name || !phone) {
+      toast("Nama dan nomor WhatsApp wajib diisi.");
+      return;
+    }
+
+    if (fulfillment === "Delivery" && !address) {
+      toast("Alamat pengantaran wajib diisi.");
+      $("address").focus();
+      return;
+    }
+
+    if (fulfillment === "Delivery" && mapsUrl) {
+      try {
+        const parsed = new URL(mapsUrl);
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          throw new Error("URL tidak valid");
+        }
+      } catch {
+        toast("Link Google Maps tidak valid.");
+        $("maps-url").focus();
+        return;
+      }
+    }
+
+    const items = [...cart.entries()].map(([id, quantity]) => ({
+      product_id: id,
+      quantity
+    }));
 
     const lines = [...cart.entries()].map(([id, qty]) => {
       const p = products.find(x => String(x.id) === String(id));
-      return `${p.name} x ${qty} — ${money(p.price * qty)}`;
-    });
+      return p
+        ? `${p.name} x ${qty} — ${money(Number(p.price) * qty)}`
+        : "";
+    }).filter(Boolean);
 
-    const total = totals().total;
+    submitting = true;
 
-    const message = [
-      `Halo ${config.storeName || "ACISELBITES"}, saya ingin memesan:`,
-      `Nama: ${name}`,
-      `WhatsApp: ${phone}`,
-      `Metode: ${fulfillment}`,
-      note ? `Alamat/Catatan: ${note}` : "",
-      "",
-      "RINCIAN PESANAN",
-      ...lines,
-      `TOTAL: ${money(total)}`,
-      "Mohon konfirmasi pesanan saya. Terima kasih."
-    ].filter(Boolean).join("\n");
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Menyimpan pesanan...";
 
-    window.open(
-      `https://wa.me/${wa}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener"
-    );
+    // Siapkan tab WhatsApp agar tidak diblokir browser setelah proses database.
+    const waWindow = window.open("about:blank", "_blank");
+
+    try {
+      const { data: order, error } = await supabase.rpc(
+        "create_customer_order",
+        {
+          p_customer_name: name,
+          p_customer_phone: phone,
+          p_order_type: fulfillment,
+          p_address: fulfillment === "Delivery" ? address : null,
+          p_maps_url: fulfillment === "Delivery" && mapsUrl ? mapsUrl : null,
+          p_notes: note || null,
+          p_items: items
+        }
+      );
+
+      if (error) {
+        console.error("Checkout error:", error);
+        throw new Error(error.message || "Pesanan gagal disimpan.");
+      }
+
+      if (!order || !order.success || !order.order_number) {
+        throw new Error("Respons pesanan dari server tidak valid.");
+      }
+
+      const message = [
+        `Halo ${config.storeName || "ACISELBITES"}, saya sudah membuat pesanan.`,
+        "",
+        `Nomor pesanan: ${order.order_number}`,
+        `Nama: ${name}`,
+        `WhatsApp: ${phone}`,
+        `Metode: ${fulfillment}`,
+        fulfillment === "Delivery" ? `Alamat: ${address}` : "",
+        fulfillment === "Delivery" && mapsUrl ? `Lokasi Google Maps: ${mapsUrl}` : "",
+        note ? `Catatan: ${note}` : "",
+        "",
+        "RINCIAN PESANAN",
+        ...lines,
+        `Subtotal: ${money(order.subtotal)}`,
+        `Ongkos kirim: Menunggu konfirmasi admin`,
+        `Total sementara: ${money(order.total)}`,
+        "",
+        "Mohon konfirmasi pesanan dan ongkos kirim saya. Terima kasih."
+      ].filter(Boolean).join("\n");
+
+      const waUrl =
+        `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+
+      cart.clear();
+      renderCart();
+      form.reset();
+      updateDeliveryFields();
+      $("cart-dialog").close();
+
+      toast(`Pesanan ${order.order_number} berhasil disimpan.`);
+
+      if (waWindow) {
+        waWindow.location.href = waUrl;
+      } else {
+        window.location.href = waUrl;
+      }
+
+    } catch (error) {
+      console.error("Checkout:", error);
+
+      if (waWindow) waWindow.close();
+
+      toast(
+        error.message && error.message.length < 180
+          ? error.message
+          : "Pesanan gagal disimpan. Silakan coba lagi."
+      );
+    } finally {
+      submitting = false;
+      submitButton.disabled = false;
+      submitButton.textContent = "Buat pesanan";
+    }
   });
 
   let toastTimer;
@@ -276,7 +394,7 @@
 
     toastTimer = setTimeout(() => {
       el.classList.remove("show");
-    }, 2200);
+    }, 3500);
   }
 
   renderCart();
