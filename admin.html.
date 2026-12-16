@@ -1,0 +1,101 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Admin ACISELBITES</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="admin-topbar">
+    <a href="index.html" class="brand">ACISELBITES <small>ADMIN PANEL</small></a>
+    <button id="logout-button" hidden>Keluar</button>
+  </header>
+
+  <main class="admin-main">
+    <section id="login-panel" class="panel">
+      <h1>Login Pemilik</h1>
+      <p>Masuk menggunakan akun pemilik ACISELBITES.</p>
+      <form id="login-form">
+        <label>Email
+          <input id="login-email" type="email" required>
+        </label>
+        <label>Password
+          <input id="login-password" type="password" required>
+        </label>
+        <button type="submit">Masuk</button>
+        <p id="login-message"></p>
+      </form>
+    </section>
+
+    <section id="dashboard-panel" hidden>
+      <h1>Dashboard ACISELBITES</h1>
+      <p>Selamat datang, <span id="account-name"></span></p>
+
+      <div class="stats">
+        <div>Total produk: <b id="total-products">0</b></div>
+        <div>Produk aktif: <b id="active-products">0</b></div>
+        <div>Stok habis: <b id="out-products">0</b></div>
+      </div>
+
+      <section class="panel">
+        <h2>Tambah / Edit Produk</h2>
+        <form id="product-form">
+          <input id="product-id" type="hidden">
+          <label>Nama produk
+            <input id="product-name" required>
+          </label>
+          <label>Kategori
+            <select id="product-category">
+              <option>Makanan</option>
+              <option>Camilan</option>
+              <option>Minuman</option>
+            </select>
+          </label>
+          <label>Harga
+            <input id="product-price" type="number" min="0" required>
+          </label>
+          <label>Stok
+            <input id="product-stock" type="number" min="0" required>
+          </label>
+          <label>Deskripsi
+            <textarea id="product-description"></textarea>
+          </label>
+          <label>Emoji
+            <input id="product-emoji" value="🍽️">
+          </label>
+          <label>Urutan tampil
+            <input id="product-order" type="number" value="0" min="0">
+          </label>
+          <label>
+            <input id="product-active" type="checkbox" checked>
+            Produk aktif
+          </label>
+          <button id="save-product" type="submit">Simpan produk</button>
+          <button id="cancel-edit" type="button" hidden>Batal</button>
+          <p id="product-message"></p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Daftar Produk</h2>
+        <button id="refresh-products" type="button">Muat ulang</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nama</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="product-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
