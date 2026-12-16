@@ -175,3 +175,63 @@
     bottom: 0;
   }
 }
+/* PILIHAN METODE PENERIMAAN */
+.fulfillment-section {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.fulfillment-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.fulfillment-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.fulfillment-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 16px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.fulfillment-card.active {
+  border-color: var(--brand);
+  background: #fff0e8;
+  box-shadow: 0 4px 14px rgba(189,81,45,.12);
+}
+
+.fulfillment-icon {
+  font-size: 27px;
+}
+
+.fulfillment-card strong {
+  font-size: 14px;
+}
+
+.fulfillment-card small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 380px) {
+  .fulfillment-options {
+    grid-template-columns: 1fr;
+  }
+}
