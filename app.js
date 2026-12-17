@@ -9,13 +9,8 @@
   );
 
   let products = [];
- let paymentMethods = [];
- const cart = new Map();
-  let category = "Semua";
-  let submitting = false;
-
-  const $ = id => document.getElementById(id);
-
+let paymentMethods = [];
+const cart = new Map();
   const money = n =>
     new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -473,8 +468,8 @@ if (proofFile.size > 5 * 1024 * 1024) {
   p_address: fulfillment === "Delivery" ? address : null,
   p_maps_url: fulfillment === "Delivery" && mapsUrl ? mapsUrl : null,
   p_notes: note || null,
-  p_items: items,
-  p_payment_method_id: paymentMethodId
+p_items: items,
+p_payment_method_id: paymentMethodId
         }
       );
 
