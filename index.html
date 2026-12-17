@@ -131,6 +131,41 @@
       <textarea name="note" rows="2" maxlength="500" placeholder="Contoh: tidak pedas, tanpa saus"></textarea>
     </label>
 
+<label>Catatan pesanan (opsional)
+  <textarea name="note" rows="2" maxlength="500" placeholder="Contoh: tidak pedas, tanpa saus"></textarea>
+</label>
+
+<!-- METODE PEMBAYARAN -->
+<div class="payment-section">
+  <label class="fulfillment-title">04 · METODE PEMBAYARAN</label>
+
+  <div id="payment-options" class="payment-options">
+    <p class="notice">Memuat metode pembayaran...</p>
+  </div>
+
+  <input
+    type="hidden"
+    id="payment-method"
+    name="payment_method_id"
+    required
+  >
+
+  <div id="payment-detail" class="payment-detail" hidden></div>
+
+  <label>
+    Bukti pembayaran
+    <input
+      type="file"
+      id="payment-proof"
+      accept="image/jpeg,image/png,image/webp,application/pdf"
+      required
+    >
+    <small>Format JPG, PNG, WEBP atau PDF. Maksimal 5 MB.</small>
+  </label>
+</div>
+
+<button class="submit" type="submit">Buat pesanan</button>
+
     <button class="submit" type="submit">Buat pesanan</button>
 
     <p class="notice">
