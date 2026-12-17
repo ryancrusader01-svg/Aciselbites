@@ -488,7 +488,40 @@ if (proofFile.size > 5 * 1024 * 1024) {
       if (!order || !order.success || !order.order_number) {
         throw new Error("Respons pesanan dari server tidak valid.");
       }
+// Upload bukti pembayaran
+const extension = proofFile.name.split(".").pop().toLowerCase();
 
+const proofPath =
+  `${order.order_id}/${crypto.randomUUID()}.${extension}`;
+
+const { error: uploadError } = await supabase
+  .storage
+  .from("payment-proofs")
+  .upload(proofPath, proofFile, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: proofFile.type
+  });
+
+if (uploadError) {
+  console.error("Upload bukti pembayaran:", uploadError);
+  throw new Error("Pesanan tersimpan, tetapi bukti pembayaran gagal diunggah. Hubungi admin sebelum mencoba memesan kembali.");
+}
+
+// Kirim bukti pembayaran untuk verifikasi admin
+const { data: paymentResult, error: paymentError } = await supabase.rpc(
+  "submit_payment_proof",
+  {
+    p_order_id: order.order_id,
+    p_customer_phone: phone,
+    p_proof_path: proofPath
+  }
+);
+
+if (paymentError || !paymentResult || !paymentResult.success) {
+  console.error("Submit bukti pembayaran:", paymentError);
+  throw new Error("Pesanan tersimpan, tetapi pengiriman bukti pembayaran gagal. Hubungi admin sebelum mencoba memesan kembali.");
+}
       
       const message = [
         `Halo ${config.storeName || "Minci"}, saya sudah membuat pesanan.`,
