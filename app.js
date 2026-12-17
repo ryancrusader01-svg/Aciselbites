@@ -13,27 +13,11 @@
   let products = [];
   let paymentMethods = [];
   const cart = new Map();
+
   let category = "Semua";
   let submitting = false;
+  let toastTimer;
 
-  const money = n =>
-    new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0
-    }).format(Number(n) || 0);
-
-
-let products = [];
-let paymentMethods = [];
-const cart = new Map();
-
-let category = "Semua";
-let submitting = false;
-
-  let products = [];
-let paymentMethods = [];
-const cart = new Map();
   const money = n =>
     new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -50,8 +34,10 @@ const cart = new Map();
       "'": "&#039;"
     })[c]);
 
+  // Tahun pada footer
   $("year").textContent = new Date().getFullYear();
 
+  // URL gambar produk dari Supabase Storage
   function getImageUrl(path) {
     if (!path) return "";
 
@@ -60,110 +46,138 @@ const cart = new Map();
       .getPublicUrl(path).data.publicUrl;
   }
 
-async function loadPaymentMethods() {
-  const container = $("payment-options");
+  // Notifikasi
+  function toast(message) {
+    const el = $("toast");
 
-  container.innerHTML =
-    '<p class="notice">Memuat metode pembayaran...</p>';
+    el.textContent = message;
+    el.classList.add("show");
 
-  const { data, error } = await supabase
-    .from("payment_methods")
-    .select(`
-      id,
-      code,
-      display_name,
-      payment_type,
-      instructions,
-      account_name,
-      account_number,
-      bank_name,
-      image_path,
-      sort_order
-    `)
-    .eq("is_enabled", true)
-    .order("sort_order", { ascending: true });
+    clearTimeout(toastTimer);
 
-  if (error) {
-    console.error("Payment methods:", error);
-    container.innerHTML =
-      '<p class="notice">Metode pembayaran gagal dimuat. Silakan muat ulang halaman.</p>';
-    return;
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 3500);
   }
 
-  paymentMethods = data || [];
+  // =====================================
+  // METODE PEMBAYARAN
+  // =====================================
 
-  if (!paymentMethods.length) {
+  async function loadPaymentMethods() {
+    const container = $("payment-options");
+
     container.innerHTML =
-      '<p class="notice">Belum ada metode pembayaran tersedia.</p>';
-    return;
+      '<p class="notice">Memuat metode pembayaran...</p>';
+
+    const { data, error } = await supabase
+      .from("payment_methods")
+      .select(`
+        id,
+        code,
+        display_name,
+        payment_type,
+        instructions,
+        account_name,
+        account_number,
+        bank_name,
+        image_path,
+        sort_order
+      `)
+      .eq("is_enabled", true)
+      .order("sort_order", { ascending: true });
+
+    if (error) {
+      console.error("Payment methods:", error);
+
+      container.innerHTML =
+        '<p class="notice">Metode pembayaran gagal dimuat. Silakan muat ulang halaman.</p>';
+
+      return;
+    }
+
+    paymentMethods = data || [];
+
+    if (!paymentMethods.length) {
+      container.innerHTML =
+        '<p class="notice">Belum ada metode pembayaran tersedia.</p>';
+
+      return;
+    }
+
+    container.innerHTML = paymentMethods.map(method => `
+      <button
+        type="button"
+        class="payment-card"
+        data-payment="${escapeHTML(method.id)}"
+        aria-pressed="false"
+      >
+        <strong>${escapeHTML(method.display_name)}</strong>
+        <small>${escapeHTML(method.bank_name || method.payment_type)}</small>
+      </button>
+    `).join("");
+
+    selectPaymentMethod(paymentMethods[0].id);
   }
 
-  container.innerHTML = paymentMethods.map(method => `
-    <button
-      type="button"
-      class="payment-card"
-      data-payment="${escapeHTML(method.id)}"
-    >
-      <strong>${escapeHTML(method.display_name)}</strong>
-      <small>${escapeHTML(method.bank_name || method.payment_type)}</small>
-    </button>
-  `).join("");
+  function selectPaymentMethod(id) {
+    const method = paymentMethods.find(
+      item => String(item.id) === String(id)
+    );
 
-  selectPaymentMethod(paymentMethods[0].id);
-}
+    if (!method) return;
 
-function selectPaymentMethod(id) {
-  const method = paymentMethods.find(
-    item => String(item.id) === String(id)
-  );
+    $("payment-method").value = method.id;
 
-  if (!method) return;
+    document.querySelectorAll(".payment-card").forEach(card => {
+      const selected = card.dataset.payment === String(id);
 
-  $("payment-method").value = method.id;
+      card.classList.toggle("active", selected);
+      card.setAttribute("aria-pressed", String(selected));
+    });
 
-  document.querySelectorAll(".payment-card").forEach(card => {
-    const selected = card.dataset.payment === String(id);
-    card.classList.toggle("active", selected);
-    card.setAttribute("aria-pressed", String(selected));
-  });
-
-  let detail = `
-    <h3>${escapeHTML(method.display_name)}</h3>
-    <p>${escapeHTML(method.instructions || "")}</p>
-  `;
-
-  if (method.payment_type === "bank_transfer") {
-    detail += `
-      <div class="payment-account">
-        <p>Bank: <b>${escapeHTML(method.bank_name || "")}</b></p>
-        <p>Nama rekening: <b>${escapeHTML(method.account_name || "")}</b></p>
-        <p>Nomor rekening: <b>${escapeHTML(method.account_number || "")}</b></p>
-      </div>
+    let detail = `
+      <h3>${escapeHTML(method.display_name)}</h3>
+      <p>${escapeHTML(method.instructions || "")}</p>
     `;
-  }
 
-  if (method.payment_type === "qris_manual") {
-    if (method.image_path) {
+    if (method.payment_type === "bank_transfer") {
       detail += `
-        <img
-          class="qris-image"
-          src="${escapeHTML(method.image_path)}"
-          alt="QRIS ${escapeHTML(method.display_name)}"
-        >
+        <div class="payment-account">
+          <p>Bank: <b>${escapeHTML(method.bank_name || "")}</b></p>
+          <p>Nama rekening: <b>${escapeHTML(method.account_name || "")}</b></p>
+          <p>Nomor rekening: <b>${escapeHTML(method.account_number || "")}</b></p>
+        </div>
       `;
     }
+
+    if (method.payment_type === "qris_manual") {
+      if (method.image_path) {
+        detail += `
+          <img
+            class="qris-image"
+            src="${escapeHTML(method.image_path)}"
+            alt="QRIS ${escapeHTML(method.display_name)}"
+          >
+        `;
+      }
+    }
+
+    $("payment-detail").innerHTML = detail;
+    $("payment-detail").hidden = false;
   }
 
-  $("payment-detail").innerHTML = detail;
-  $("payment-detail").hidden = false;
-}
+  $("payment-options").addEventListener("click", event => {
+    const button = event.target.closest("[data-payment]");
 
-$("payment-options").addEventListener("click", event => {
-  const button = event.target.closest("[data-payment]");
-  if (!button) return;
+    if (!button) return;
 
-  selectPaymentMethod(button.dataset.payment);
-});
+    selectPaymentMethod(button.dataset.payment);
+  });
+
+  // =====================================
+  // KATALOG PRODUK
+  // =====================================
 
   async function loadProducts() {
     $("products").innerHTML =
@@ -177,13 +191,17 @@ $("payment-options").addEventListener("click", event => {
 
     if (error) {
       console.error("Supabase:", error);
+
       $("products").innerHTML =
         '<div class="empty">Katalog belum dapat dimuat. Silakan coba lagi.</div>';
+
       toast("Gagal menghubungkan katalog.");
+
       return;
     }
 
     products = data || [];
+
     render();
     renderCart();
   }
@@ -204,6 +222,7 @@ $("payment-options").addEventListener("click", event => {
     $("products").innerHTML = list.length
       ? list.map(p => {
           const image = getImageUrl(p.image_path);
+
           const photo = image
             ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" loading="lazy">`
             : escapeHTML(p.emoji || "🍽️");
@@ -214,16 +233,28 @@ $("payment-options").addEventListener("click", event => {
           return `
             <article class="product">
               <div class="product-photo">${photo}</div>
+
               <div class="product-info">
                 <span class="category">${escapeHTML(p.category || "Menu")}</span>
+
                 <h3>${escapeHTML(p.name)}</h3>
-                <p class="description">${escapeHTML(p.description || "")}</p>
+
+                <p class="description">
+                  ${escapeHTML(p.description || "")}
+                </p>
+
                 <div class="stock ${stock <= 0 ? "out" : ""}">
                   ${stock > 0 ? `Stok tersedia: ${stock}` : "Stok habis"}
                 </div>
+
                 <div class="product-bottom">
                   <b class="price">${money(p.price)}</b>
-                  <button class="add" data-add="${id}" ${stock <= 0 ? "disabled" : ""}>
+
+                  <button
+                    class="add"
+                    data-add="${id}"
+                    ${stock <= 0 ? "disabled" : ""}
+                  >
                     ${stock > 0 ? "+ Tambah" : "Habis"}
                   </button>
                 </div>
@@ -234,12 +265,19 @@ $("payment-options").addEventListener("click", event => {
       : '<div class="empty">Belum ada produk tersedia.</div>';
   }
 
+  // =====================================
+  // KERANJANG
+  // =====================================
+
   function totals() {
     let count = 0;
     let total = 0;
 
     for (const [id, qty] of cart) {
-      const p = products.find(x => String(x.id) === String(id));
+      const p = products.find(
+        x => String(x.id) === String(id)
+      );
+
       if (p) {
         count += qty;
         total += Number(p.price) * qty;
@@ -255,7 +293,9 @@ $("payment-options").addEventListener("click", event => {
   function renderCart() {
     const lines = [...cart.entries()]
       .map(([id, qty]) => ({
-        p: products.find(p => String(p.id) === String(id)),
+        p: products.find(
+          p => String(p.id) === String(id)
+        ),
         qty
       }))
       .filter(x => x.p);
@@ -267,10 +307,19 @@ $("payment-options").addEventListener("click", event => {
               <b>${escapeHTML(p.name)}</b>
               <small>${money(p.price)} / item</small>
             </div>
+
             <div class="qty">
-              <button data-qty="${escapeHTML(p.id)}" data-delta="-1">−</button>
+              <button
+                data-qty="${escapeHTML(p.id)}"
+                data-delta="-1"
+              >−</button>
+
               <b>${qty}</b>
-              <button data-qty="${escapeHTML(p.id)}" data-delta="1">+</button>
+
+              <button
+                data-qty="${escapeHTML(p.id)}"
+                data-delta="1"
+              >+</button>
             </div>
           </div>
         `).join("")
@@ -279,12 +328,16 @@ $("payment-options").addEventListener("click", event => {
     totals();
   }
 
-  $("products").addEventListener("click", e => {
-    const button = e.target.closest("[data-add]");
+  $("products").addEventListener("click", event => {
+    const button = event.target.closest("[data-add]");
+
     if (!button) return;
 
     const id = button.dataset.add;
-    const p = products.find(x => String(x.id) === id);
+
+    const p = products.find(
+      x => String(x.id) === id
+    );
 
     if (!p || Number(p.stock) <= 0) return;
 
@@ -296,12 +349,15 @@ $("payment-options").addEventListener("click", event => {
     }
 
     cart.set(id, next);
+
     renderCart();
+
     toast("Menu ditambahkan.");
   });
 
-  $("filters").addEventListener("click", e => {
-    const button = e.target.closest("[data-category]");
+  $("filters").addEventListener("click", event => {
+    const button = event.target.closest("[data-category]");
+
     if (!button) return;
 
     category = button.dataset.category;
@@ -320,17 +376,23 @@ $("payment-options").addEventListener("click", event => {
     renderCart();
   });
 
-  $("close-cart").addEventListener("click", () =>
-    $("cart-dialog").close()
-  );
+  $("close-cart").addEventListener("click", () => {
+    $("cart-dialog").close();
+  });
 
-  $("cart-items").addEventListener("click", e => {
-    const button = e.target.closest("[data-qty]");
+  $("cart-items").addEventListener("click", event => {
+    const button = event.target.closest("[data-qty]");
+
     if (!button) return;
 
     const id = button.dataset.qty;
-    const p = products.find(x => String(x.id) === id);
-    const next = (cart.get(id) || 0) + Number(button.dataset.delta);
+
+    const p = products.find(
+      x => String(x.id) === String(id)
+    );
+
+    const next =
+      (cart.get(id) || 0) + Number(button.dataset.delta);
 
     if (next <= 0) {
       cart.delete(id);
@@ -343,19 +405,27 @@ $("payment-options").addEventListener("click", event => {
     renderCart();
   });
 
+  // =====================================
+  // PICK UP DAN DELIVERY
+  // =====================================
 
-  // Pilihan metode penerimaan pesanan.
   function updateDeliveryFields() {
-    const isDelivery = $("fulfillment").value === "Delivery";
+    const isDelivery =
+      $("fulfillment").value === "Delivery";
 
     $("delivery-fields").hidden = !isDelivery;
     $("address").required = isDelivery;
 
     document.querySelectorAll(".fulfillment-card").forEach(card => {
-      const selected = card.dataset.value === $("fulfillment").value;
+      const selected =
+        card.dataset.value === $("fulfillment").value;
 
       card.classList.toggle("active", selected);
-      card.setAttribute("aria-pressed", String(selected));
+
+      card.setAttribute(
+        "aria-pressed",
+        String(selected)
+      );
     });
 
     if (!isDelivery) {
@@ -371,13 +441,19 @@ $("payment-options").addEventListener("click", event => {
     });
   });
 
-  $("fulfillment").addEventListener("change", updateDeliveryFields);
+  $("fulfillment").addEventListener(
+    "change",
+    updateDeliveryFields
+  );
+
   updateDeliveryFields();
 
+  // =====================================
+  // CHECKOUT
+  // =====================================
 
-  // Checkout: simpan ke Supabase terlebih dahulu.
-  $("checkout").addEventListener("submit", async e => {
-    e.preventDefault();
+  $("checkout").addEventListener("submit", async event => {
+    event.preventDefault();
 
     if (submitting) return;
 
@@ -391,7 +467,7 @@ $("payment-options").addEventListener("click", event => {
       return;
     }
 
-    const form = e.currentTarget;
+    const form = event.currentTarget;
     const data = new FormData(form);
 
     const name = String(data.get("name") || "").trim();
@@ -400,43 +476,48 @@ $("payment-options").addEventListener("click", event => {
     const address = String(data.get("address") || "").trim();
     const mapsUrl = String(data.get("maps_url") || "").trim();
     const note = String(data.get("note") || "").trim();
-const paymentMethodId = $("payment-method").value;
-const proofFile = $("payment-proof").files[0];
 
-if (!paymentMethodId) {
-  toast("Silakan pilih metode pembayaran.");
-  return;
-}
+    const paymentMethodId = $("payment-method").value;
+    const proofFile = $("payment-proof").files[0];
 
-if (!paymentMethods.some(
-  method => String(method.id) === String(paymentMethodId)
-)) {
-  toast("Metode pembayaran tidak valid. Muat ulang halaman.");
-  return;
-}
+    // Validasi metode pembayaran
+    if (!paymentMethodId) {
+      toast("Silakan pilih metode pembayaran.");
+      return;
+    }
 
-if (!proofFile) {
-  toast("Silakan unggah bukti pembayaran.");
-  $("payment-proof").focus();
-  return;
-}
+    if (!paymentMethods.some(
+      method => String(method.id) === String(paymentMethodId)
+    )) {
+      toast("Metode pembayaran tidak valid. Muat ulang halaman.");
+      return;
+    }
 
-const allowedTypes = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "application/pdf"
-];
+    // Validasi bukti pembayaran
+    if (!proofFile) {
+      toast("Silakan unggah bukti pembayaran.");
+      $("payment-proof").focus();
+      return;
+    }
 
-if (!allowedTypes.includes(proofFile.type)) {
-  toast("Format bukti pembayaran harus JPG, PNG, WEBP, atau PDF.");
-  return;
-}
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf"
+    ];
 
-if (proofFile.size > 5 * 1024 * 1024) {
-  toast("Ukuran bukti pembayaran maksimal 5 MB.");
-  return;
-}
+    if (!allowedTypes.includes(proofFile.type)) {
+      toast("Format bukti pembayaran harus JPG, PNG, WEBP, atau PDF.");
+      return;
+    }
+
+    if (proofFile.size > 5 * 1024 * 1024) {
+      toast("Ukuran bukti pembayaran maksimal 5 MB.");
+      return;
+    }
+
+    // Validasi data pelanggan
     if (!name || !phone) {
       toast("Nama dan nomor WhatsApp wajib diisi.");
       return;
@@ -448,9 +529,11 @@ if (proofFile.size > 5 * 1024 * 1024) {
       return;
     }
 
+    // Validasi link Google Maps
     if (fulfillment === "Delivery" && mapsUrl) {
       try {
         const parsed = new URL(mapsUrl);
+
         if (!["http:", "https:"].includes(parsed.protocol)) {
           throw new Error("URL tidak valid");
         }
@@ -461,13 +544,20 @@ if (proofFile.size > 5 * 1024 * 1024) {
       }
     }
 
-    const items = [...cart.entries()].map(([id, quantity]) => ({
-      product_id: id,
-      quantity
-    }));
+    // Siapkan item pesanan
+    const items = [...cart.entries()].map(
+      ([id, quantity]) => ({
+        product_id: id,
+        quantity
+      })
+    );
 
+    // Rincian untuk WhatsApp
     const lines = [...cart.entries()].map(([id, qty]) => {
-      const p = products.find(x => String(x.id) === String(id));
+      const p = products.find(
+        x => String(x.id) === String(id)
+      );
+
       return p
         ? `${p.name} x ${qty} — ${money(Number(p.price) * qty)}`
         : "";
@@ -475,70 +565,123 @@ if (proofFile.size > 5 * 1024 * 1024) {
 
     submitting = true;
 
-    const submitButton = form.querySelector('button[type="submit"]');
+    const submitButton =
+      form.querySelector('button[type="submit"]');
+
     submitButton.disabled = true;
     submitButton.textContent = "Menyimpan pesanan...";
 
-        // Siapkan tab WhatsApp untuk rincian pesanan.
+    // Siapkan tab WhatsApp
     const waWindow = window.open("about:blank", "_blank");
+
     try {
+      // Simpan pesanan ke Supabase
       const { data: order, error } = await supabase.rpc(
         "create_customer_order",
         {
-  p_customer_name: name,
-  p_customer_phone: phone,
-  p_order_type: fulfillment,
-  p_address: fulfillment === "Delivery" ? address : null,
-  p_maps_url: fulfillment === "Delivery" && mapsUrl ? mapsUrl : null,
-  p_notes: note || null,
-p_items: items,
-p_payment_method_id: paymentMethodId
+          p_customer_name: name,
+          p_customer_phone: phone,
+          p_order_type: fulfillment,
+          p_address: fulfillment === "Delivery" ? address : null,
+          p_maps_url: fulfillment === "Delivery" && mapsUrl
+            ? mapsUrl
+            : null,
+          p_notes: note || null,
+          p_items: items,
+          p_payment_method_id: paymentMethodId
         }
       );
 
       if (error) {
         console.error("Checkout error:", error);
-        throw new Error(error.message || "Pesanan gagal disimpan.");
+
+        throw new Error(
+          error.message || "Pesanan gagal disimpan."
+        );
       }
 
-      if (!order || !order.success || !order.order_number) {
-        throw new Error("Respons pesanan dari server tidak valid.");
+      if (
+        !order ||
+        !order.success ||
+        !order.order_number ||
+        !order.order_id
+      ) {
+        throw new Error(
+          "Respons pesanan dari server tidak valid."
+        );
       }
-// Upload bukti pembayaran
-const extension = proofFile.name.split(".").pop().toLowerCase();
 
-const proofPath =
-  `${order.order_id}/${crypto.randomUUID()}.${extension}`;
+      // =================================
+      // UPLOAD BUKTI PEMBAYARAN
+      // =================================
 
-const { error: uploadError } = await supabase
-  .storage
-  .from("payment-proofs")
-  .upload(proofPath, proofFile, {
-    cacheControl: "3600",
-    upsert: false,
-    contentType: proofFile.type
-  });
+      const extension = proofFile.name
+        .split(".")
+        .pop()
+        .toLowerCase();
 
-if (uploadError) {
-  console.error("Upload bukti pembayaran:", uploadError);
-  throw new Error("Pesanan tersimpan, tetapi bukti pembayaran gagal diunggah. Hubungi admin sebelum mencoba memesan kembali.");
-}
+      const proofPath =
+        `${order.order_id}/${crypto.randomUUID()}.${extension}`;
 
-// Kirim bukti pembayaran untuk verifikasi admin
-const { data: paymentResult, error: paymentError } = await supabase.rpc(
-  "submit_payment_proof",
-  {
-    p_order_id: order.order_id,
-    p_customer_phone: phone,
-    p_proof_path: proofPath
-  }
-);
+      const { error: uploadError } = await supabase
+        .storage
+        .from("payment-proofs")
+        .upload(proofPath, proofFile, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: proofFile.type
+        });
 
-if (paymentError || !paymentResult || !paymentResult.success) {
-  console.error("Submit bukti pembayaran:", paymentError);
-  throw new Error("Pesanan tersimpan, tetapi pengiriman bukti pembayaran gagal. Hubungi admin sebelum mencoba memesan kembali.");
-}
-      
+      if (uploadError) {
+        console.error(
+          "Upload bukti pembayaran:",
+          uploadError
+        );
+
+        throw new Error(
+          "Pesanan tersimpan, tetapi bukti pembayaran gagal diunggah. Hubungi admin sebelum mencoba memesan kembali."
+        );
+      }
+
+      // =================================
+      // KIRIM BUKTI UNTUK VERIFIKASI ADMIN
+      // =================================
+
+      const {
+        data: paymentResult,
+        error: paymentError
+      } = await supabase.rpc(
+        "submit_payment_proof",
+        {
+          p_order_id: order.order_id,
+          p_customer_phone: phone,
+          p_proof_path: proofPath
+        }
+      );
+
+      if (
+        paymentError ||
+        !paymentResult ||
+        !paymentResult.success
+      ) {
+        console.error(
+          "Submit bukti pembayaran:",
+          paymentError
+        );
+
+        throw new Error(
+          "Pesanan tersimpan, tetapi pengiriman bukti pembayaran gagal. Hubungi admin sebelum mencoba memesan kembali."
+        );
+      }
+
+      // =================================
+      // PESAN WHATSAPP
+      // =================================
+
+      const selectedPayment = paymentMethods.find(
+        m => String(m.id) === String(paymentMethodId)
+      );
+
       const message = [
         `Halo ${config.storeName || "Minci"}, saya sudah membuat pesanan.`,
         "",
@@ -546,15 +689,19 @@ if (paymentError || !paymentResult || !paymentResult.success) {
         `Nama: ${name}`,
         `WhatsApp: ${phone}`,
         `Pesanan: ${fulfillment}`,
-        `Pembayaran: ${paymentMethods.find(m => String(m.id) === String(paymentMethodId))?.display_name || "-"}`,
-        `Status pembayaran: Menunggu verifikasi admin`,
-        `Bukti pembayaran: Sudah diunggah`,
+        `Pembayaran: ${selectedPayment?.display_name || "-"}`,
+        "Status pembayaran: Menunggu verifikasi admin",
+        "Bukti pembayaran: Sudah diunggah",
         note ? `Catatan: ${note}` : "",
         "",
         "RINCIAN PESANAN",
         ...lines,
         `Subtotal: ${money(order.subtotal)}`,
-        `Ongkos kirim: ${fulfillment === "Pick up" ? money(0) : "Menunggu konfirmasi admin"}`,
+        `Ongkos kirim: ${
+          fulfillment === "Pick up"
+            ? money(0)
+            : "Menunggu konfirmasi admin"
+        }`,
         `Total sementara: ${money(order.total)}`,
         "",
         "Mohon konfirmasi pesanan saya. Terima kasih."
@@ -563,6 +710,7 @@ if (paymentError || !paymentResult || !paymentResult.success) {
       const waUrl =
         `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
 
+      // Pesan lokasi pengantaran
       const locationMessage = [
         "LOKASI PENGANTARAN ACISELBITES",
         "",
@@ -575,33 +723,52 @@ if (paymentError || !paymentResult || !paymentResult.success) {
       const waLocationUrl =
         `https://wa.me/${wa}?text=${encodeURIComponent(locationMessage)}`;
 
+      // =================================
+      // SELESAIKAN CHECKOUT
+      // =================================
 
       cart.clear();
+
       renderCart();
+
       form.reset();
+
       updateDeliveryFields();
+
+      // Pilih kembali metode pembayaran pertama
+      if (paymentMethods.length) {
+        selectPaymentMethod(paymentMethods[0].id);
+      }
+
       $("cart-dialog").close();
 
-      toast(`Pesanan ${order.order_number} berhasil dibuat. Bukti pembayaran menunggu verifikasi admin.`);
+      toast(
+        `Pesanan ${order.order_number} berhasil dibuat. Bukti pembayaran menunggu verifikasi admin.`
+      );
 
-      
-
+      // Buka WhatsApp
       if (waWindow) {
         waWindow.location.href = waUrl;
       } else {
         window.location.href = waUrl;
       }
 
+      // Tombol kirim lokasi untuk Delivery
       if (fulfillment === "Delivery") {
-        const locationButton = document.createElement("a");
+        const locationButton =
+          document.createElement("a");
+
         locationButton.href = waLocationUrl;
         locationButton.target = "_blank";
         locationButton.rel = "noopener";
         locationButton.textContent = "Kirim Lokasi ke Minci";
+
         locationButton.style.cssText =
           "position:fixed;bottom:75px;left:50%;transform:translateX(-50%);z-index:9999;background:#263d30;color:white;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:800;box-shadow:0 5px 20px #0003;white-space:nowrap;";
+
         document.body.appendChild(locationButton);
-                locationButton.addEventListener("click", () => {
+
+        locationButton.addEventListener("click", () => {
           locationButton.remove();
         });
       }
@@ -609,34 +776,30 @@ if (paymentError || !paymentResult || !paymentResult.success) {
     } catch (error) {
       console.error("Checkout:", error);
 
-            if (waWindow) waWindow.close();
+      if (waWindow) {
+        waWindow.close();
+      }
 
       toast(
         error.message && error.message.length < 180
           ? error.message
           : "Pesanan gagal disimpan. Silakan coba lagi."
       );
+
     } finally {
       submitting = false;
+
       submitButton.disabled = false;
       submitButton.textContent = "Buat pesanan";
     }
   });
 
-  let toastTimer;
+  // =====================================
+  // JALANKAN APLIKASI
+  // =====================================
 
-  function toast(message) {
-    const el = $("toast");
-    el.textContent = message;
-    el.classList.add("show");
+  renderCart();
+  loadProducts();
+  loadPaymentMethods();
 
-    clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-      el.classList.remove("show");
-    }, 3500);
-  }
-
- renderCart();
-loadProducts();
-loadPaymentMethods();
+})();
