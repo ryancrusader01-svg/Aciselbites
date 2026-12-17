@@ -10,6 +10,9 @@
 
   let products = [];
   const cart = new Map();
+  let products = [];
+let paymentMethods = [];
+const cart = new Map();
   let category = "Semua";
   let submitting = false;
 
@@ -40,6 +43,111 @@
       .from("product-images")
       .getPublicUrl(path).data.publicUrl;
   }
+
+async function loadPaymentMethods() {
+  const container = $("payment-options");
+
+  container.innerHTML =
+    '<p class="notice">Memuat metode pembayaran...</p>';
+
+  const { data, error } = await supabase
+    .from("payment_methods")
+    .select(`
+      id,
+      code,
+      display_name,
+      payment_type,
+      instructions,
+      account_name,
+      account_number,
+      bank_name,
+      image_path,
+      sort_order
+    `)
+    .eq("is_enabled", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Payment methods:", error);
+    container.innerHTML =
+      '<p class="notice">Metode pembayaran gagal dimuat. Silakan muat ulang halaman.</p>';
+    return;
+  }
+
+  paymentMethods = data || [];
+
+  if (!paymentMethods.length) {
+    container.innerHTML =
+      '<p class="notice">Belum ada metode pembayaran tersedia.</p>';
+    return;
+  }
+
+  container.innerHTML = paymentMethods.map(method => `
+    <button
+      type="button"
+      class="payment-card"
+      data-payment="${escapeHTML(method.id)}"
+    >
+      <strong>${escapeHTML(method.display_name)}</strong>
+      <small>${escapeHTML(method.bank_name || method.payment_type)}</small>
+    </button>
+  `).join("");
+
+  selectPaymentMethod(paymentMethods[0].id);
+}
+
+function selectPaymentMethod(id) {
+  const method = paymentMethods.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!method) return;
+
+  $("payment-method").value = method.id;
+
+  document.querySelectorAll(".payment-card").forEach(card => {
+    const selected = card.dataset.payment === String(id);
+    card.classList.toggle("active", selected);
+    card.setAttribute("aria-pressed", String(selected));
+  });
+
+  let detail = `
+    <h3>${escapeHTML(method.display_name)}</h3>
+    <p>${escapeHTML(method.instructions || "")}</p>
+  `;
+
+  if (method.payment_type === "bank_transfer") {
+    detail += `
+      <div class="payment-account">
+        <p>Bank: <b>${escapeHTML(method.bank_name || "")}</b></p>
+        <p>Nama rekening: <b>${escapeHTML(method.account_name || "")}</b></p>
+        <p>Nomor rekening: <b>${escapeHTML(method.account_number || "")}</b></p>
+      </div>
+    `;
+  }
+
+  if (method.payment_type === "qris_manual") {
+    if (method.image_path) {
+      detail += `
+        <img
+          class="qris-image"
+          src="${escapeHTML(method.image_path)}"
+          alt="QRIS ${escapeHTML(method.display_name)}"
+        >
+      `;
+    }
+  }
+
+  $("payment-detail").innerHTML = detail;
+  $("payment-detail").hidden = false;
+}
+
+$("payment-options").addEventListener("click", event => {
+  const button = event.target.closest("[data-payment]");
+  if (!button) return;
+
+  selectPaymentMethod(button.dataset.payment);
+});
 
   async function loadProducts() {
     $("products").innerHTML =
@@ -440,6 +548,6 @@
     }, 3500);
   }
 
-  renderCart();
-  loadProducts();
-})();
+ renderCart();
+loadProducts();
+loadPaymentMethods();
