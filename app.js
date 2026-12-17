@@ -566,7 +566,7 @@ if (paymentError || !paymentResult || !paymentResult.success) {
       updateDeliveryFields();
       $("cart-dialog").close();
 
-      toast(`Pesanan ${order.order_number} berhasil disimpan.`);
+      toast(`Pesanan ${order.order_number} berhasil dibuat. Bukti pembayaran menunggu verifikasi admin.`);
 
       
 
