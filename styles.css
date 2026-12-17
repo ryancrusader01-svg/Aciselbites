@@ -202,4 +202,71 @@
     padding: 11px 9px;
   }
 }
+/* METODE PEMBAYARAN ACISELBITES */
+.payment-section {
+  margin-top: 22px;
+  padding: 16px;
+  background: #fffaf3;
+  border: 1px solid #eadfce;
+  border-radius: 14px;
+}
 
+.payment-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.payment-card {
+  padding: 13px;
+  border: 1px solid #ddd2c3;
+  border-radius: 10px;
+  background: white;
+  color: #263d30;
+  text-align: left;
+  cursor: pointer;
+}
+
+.payment-card.active {
+  border: 2px solid #263d30;
+  background: #edf4ed;
+}
+
+.payment-card strong,
+.payment-card small {
+  display: block;
+}
+
+.payment-card small {
+  margin-top: 5px;
+  color: #777;
+}
+
+.payment-detail {
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid #eadfce;
+}
+
+.payment-account p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.qris-image {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin: 15px auto;
+  border-radius: 10px;
+}
+
+@media (max-width: 480px) {
+  .payment-options {
+    grid-template-columns: 1fr;
+  }
+}
