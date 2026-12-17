@@ -3,12 +3,26 @@
   const config = window.ACISELBITES_CONFIG || {};
   const wa = String(config.whatsappNumber || "").replace(/\D/g, "");
 
-const supabase = window.supabase.createClient(
-  config.supabaseUrl,
-  config.supabaseAnonKey
-);
+  const supabase = window.supabase.createClient(
+    config.supabaseUrl,
+    config.supabaseAnonKey
+  );
 
-const $ = id => document.getElementById(id);
+  const $ = id => document.getElementById(id);
+
+  let products = [];
+  let paymentMethods = [];
+  const cart = new Map();
+  let category = "Semua";
+  let submitting = false;
+
+  const money = n =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0
+    }).format(Number(n) || 0);
+
 
 let products = [];
 let paymentMethods = [];
