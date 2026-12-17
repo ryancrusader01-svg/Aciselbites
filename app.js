@@ -384,7 +384,43 @@ $("payment-options").addEventListener("click", event => {
     const address = String(data.get("address") || "").trim();
     const mapsUrl = String(data.get("maps_url") || "").trim();
     const note = String(data.get("note") || "").trim();
+const paymentMethodId = $("payment-method").value;
+const proofFile = $("payment-proof").files[0];
 
+if (!paymentMethodId) {
+  toast("Silakan pilih metode pembayaran.");
+  return;
+}
+
+if (!paymentMethods.some(
+  method => String(method.id) === String(paymentMethodId)
+)) {
+  toast("Metode pembayaran tidak valid. Muat ulang halaman.");
+  return;
+}
+
+if (!proofFile) {
+  toast("Silakan unggah bukti pembayaran.");
+  $("payment-proof").focus();
+  return;
+}
+
+const allowedTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf"
+];
+
+if (!allowedTypes.includes(proofFile.type)) {
+  toast("Format bukti pembayaran harus JPG, PNG, WEBP, atau PDF.");
+  return;
+}
+
+if (proofFile.size > 5 * 1024 * 1024) {
+  toast("Ukuran bukti pembayaran maksimal 5 MB.");
+  return;
+}
     if (!name || !phone) {
       toast("Nama dan nomor WhatsApp wajib diisi.");
       return;
