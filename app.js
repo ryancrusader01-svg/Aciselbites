@@ -476,6 +476,7 @@ if (proofFile.size > 5 * 1024 * 1024) {
           p_maps_url: fulfillment === "Delivery" && mapsUrl ? mapsUrl : null,
           p_notes: note || null,
           p_items: items
+          p_payment_method_id: paymentmethodid
         }
       );
 
