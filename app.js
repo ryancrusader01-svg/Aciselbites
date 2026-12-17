@@ -9,10 +9,8 @@
   );
 
   let products = [];
-  const cart = new Map();
-  let products = [];
-let paymentMethods = [];
-const cart = new Map();
+ let paymentMethods = [];
+ const cart = new Map();
   let category = "Semua";
   let submitting = false;
 
@@ -469,14 +467,14 @@ if (proofFile.size > 5 * 1024 * 1024) {
       const { data: order, error } = await supabase.rpc(
         "create_customer_order",
         {
-          p_customer_name: name,
-          p_customer_phone: phone,
-          p_order_type: fulfillment,
-          p_address: fulfillment === "Delivery" ? address : null,
-          p_maps_url: fulfillment === "Delivery" && mapsUrl ? mapsUrl : null,
-          p_notes: note || null,
-          p_items: items
-          p_payment_method_id: paymentmethodid
+  p_customer_name: name,
+  p_customer_phone: phone,
+  p_order_type: fulfillment,
+  p_address: fulfillment === "Delivery" ? address : null,
+  p_maps_url: fulfillment === "Delivery" && mapsUrl ? mapsUrl : null,
+  p_notes: note || null,
+  p_items: items,
+  p_payment_method_id: paymentMethodId
         }
       );
 
