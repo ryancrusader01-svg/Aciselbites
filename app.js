@@ -51,6 +51,81 @@
   $("year").textContent = new Date().getFullYear();
 
   // =====================================================
+  // LOGO TOKO ACISELBITES
+  // =====================================================
+
+  async function loadStoreLogo() {
+    const logo = $("store-logo");
+    const fallback = $("brand-fallback");
+
+    if (!logo || !fallback) {
+      console.warn("Elemen logo toko tidak ditemukan di index.html.");
+      return;
+    }
+
+    function showFallback() {
+      logo.hidden = true;
+      logo.removeAttribute("src");
+      fallback.hidden = false;
+    }
+
+    showFallback();
+
+    try {
+      const { data, error } = await supabase
+        .from("store_settings")
+        .select("logo_path, updated_at")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data || !data.logo_path) {
+        showFallback();
+        return;
+      }
+
+      const { data: publicData } = supabase.storage
+        .from("store-assets")
+        .getPublicUrl(data.logo_path);
+
+      if (!publicData?.publicUrl) {
+        showFallback();
+        return;
+      }
+
+      // Versi URL membantu browser mengambil logo terbaru
+      // setelah admin mengganti logo toko.
+      const separator = publicData.publicUrl.includes("?")
+        ? "&"
+        : "?";
+
+      const version = data.updated_at
+        ? new Date(data.updated_at).getTime()
+        : Date.now();
+
+      const logoUrl =
+        `${publicData.publicUrl}${separator}v=${version}`;
+
+      logo.onload = () => {
+        logo.hidden = false;
+        fallback.hidden = true;
+      };
+
+      logo.onerror = () => {
+        console.error("Gambar logo gagal ditampilkan.");
+        showFallback();
+      };
+
+      logo.src = logoUrl;
+
+    } catch (error) {
+      console.error("Gagal memuat logo toko:", error);
+      showFallback();
+    }
+  }
+
+  // =====================================================
   // GAMBAR PRODUK
   // =====================================================
 
@@ -345,20 +420,15 @@
       }
     }
 
-    // Jumlah item di floating cart
     $("cart-count").textContent = count;
-
-    // Subtotal di dialog keranjang
     $("cart-total").textContent = money(total);
 
-    // Subtotal di floating cart
     const floatingTotal = $("floating-cart-total");
 
     if (floatingTotal) {
       floatingTotal.textContent = money(total);
     }
 
-    // Floating cart muncul hanya jika ada barang
     const floatingCart = $("open-cart");
 
     if (floatingCart) {
@@ -926,8 +996,6 @@
         let checkout;
 
         if (pendingCheckout) {
-          // Gunakan pesanan yang sudah dibuat sebelumnya.
-          // Jangan membuat nomor pesanan baru.
           checkout = pendingCheckout;
 
           toast(
@@ -958,13 +1026,10 @@
           submitButton.textContent =
             "Menyimpan pesanan...";
 
-          // Membuka tab lebih awal agar tidak diblokir browser.
           waWindow = window.open("about:blank", "_blank");
 
           checkout = await createOrder(validated);
 
-          // Simpan pesanan agar percobaan ulang tidak
-          // membuat pesanan baru.
           pendingCheckout = checkout;
         }
 
@@ -1014,8 +1079,8 @@
 
   renderCart();
 
+  loadStoreLogo();
   loadProducts();
-
   loadPaymentMethods();
 
 })();
