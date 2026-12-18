@@ -172,3 +172,76 @@ th, td {
     font-size: 25px;
   }
 }
+
+/* =================================
+   PENGATURAN ADD-ON PRODUK
+================================= */
+
+#addon-panel h3 {
+  margin-top: 22px;
+  color: var(--green);
+}
+
+#addon-panel hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 24px 0;
+}
+
+#addon-panel form {
+  max-width: 650px;
+}
+
+#addon-panel button {
+  margin: 5px 5px 5px 0;
+}
+
+#addon-panel button[type="button"] {
+  background: #766f66;
+}
+
+#addon-groups-list {
+  margin-top: 16px;
+}
+
+.addon-group-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #fffdf9;
+}
+
+.addon-option-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.addon-option-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.addon-option-actions button {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+
+#addon-group-message,
+#addon-option-message {
+  font-size: 13px;
+  color: #287044;
+}
+
+@media (max-width: 600px) {
+  .addon-option-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
