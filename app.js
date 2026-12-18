@@ -238,6 +238,8 @@
       `)
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
+    console.log("PRODUCT DATA:", data);
+console.log("PRODUCT ERROR:", error);
 
     if (error) {
       console.error("Supabase products:", error);
