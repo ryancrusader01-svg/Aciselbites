@@ -302,6 +302,27 @@
   border-radius: 10px;
 }
 
+.store-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.store-logo[hidden],
+.brand-fallback[hidden] {
+  display: none !important;
+}
+
+.brand-fallback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+
 .brand-logo:not([hidden]) + #brand-fallback {
   display: none;
 }
+
