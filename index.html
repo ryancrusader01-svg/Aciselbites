@@ -9,78 +9,161 @@
   <title>ACISELBITES | Pesan Makanan</title>
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
+
 <header class="topbar">
   <a class="brand" href="#">
     <span class="brand-icon">A</span>
-    <span>ACISEL<span class="accent">BITES</span><small>GOOD FOOD, GOOD MOOD</small></span>
+    <span>
+      ACISEL<span class="accent">BITES</span>
+      <small>GOOD FOOD, GOOD MOOD</small>
+    </span>
   </a>
-  <button id="open-cart" class="cart-pill">Keranjang <b id="cart-count">0</b></button>
 </header>
 
 <main>
-<section class="hero">
-  <div>
-    <p class="eyebrow">FRESH · DELICIOUS · MADE WITH CARE</p>
-    <h1>Rasa enak,<br><i>mood</i> lebih baik.</h1>
-    <p class="muted">Pilih menu favoritmu, masukkan ke keranjang, lalu pesan dengan mudah.</p>
-    <a class="cta" href="#menu">Lihat menu <span>↗</span></a>
-  </div>
-  <div class="hero-visual">
-    <div class="food-emoji">🥪</div>
-    <span>MADE FRESH<br>FOR YOU</span>
-  </div>
-</section>
 
-<section id="menu" class="menu-section">
-  <div class="section-head">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">FRESH · DELICIOUS · MADE WITH CARE</p>
+
+      <h1>
+        Rasa enak,<br>
+        <i>mood</i> lebih baik.
+      </h1>
+
+      <p class="muted">
+        Pilih menu favoritmu, masukkan ke keranjang,
+        lalu pesan dengan mudah.
+      </p>
+
+      <a class="cta" href="#menu">
+        Lihat menu <span>↗</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu" class="menu-section">
+
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">PILIHAN HARI INI</p>
+        <h2>Menu ACISELBITES</h2>
+      </div>
+
+      <p id="menu-count" class="muted"></p>
+    </div>
+
+    <div class="toolbar">
+
+      <input
+        id="search"
+        type="search"
+        placeholder="Cari menu..."
+      >
+
+      <div id="filters" class="filters">
+        <button class="filter active" data-category="Semua">
+          Semua
+        </button>
+
+        <button class="filter" data-category="Makanan">
+          Makanan
+        </button>
+
+        <button class="filter" data-category="Camilan">
+          Camilan
+        </button>
+
+        <button class="filter" data-category="Minuman">
+          Minuman
+        </button>
+      </div>
+
+    </div>
+
+    <div id="products" class="product-grid"></div>
+
+  </section>
+
+  <!-- CARA PEMESANAN -->
+  <section class="steps">
+
     <div>
-      <p class="eyebrow">PILIHAN HARI INI</p>
-      <h2>Menu ACISELBITES</h2>
+      <b>01</b>
+      <strong>Pilih menu</strong>
+      <small>Temukan makanan favoritmu</small>
     </div>
-    <p id="menu-count" class="muted"></p>
-  </div>
-  <div class="toolbar">
-    <input id="search" type="search" placeholder="Cari menu...">
-    <div id="filters" class="filters">
-      <button class="filter active" data-category="Semua">Semua</button>
-      <button class="filter" data-category="Makanan">Makanan</button>
-      <button class="filter" data-category="Camilan">Camilan</button>
-      <button class="filter" data-category="Minuman">Minuman</button>
-    </div>
-  </div>
-  <div id="products" class="product-grid"></div>
-</section>
 
-<section class="steps">
-  <div><b>01</b><strong>Pilih menu</strong><small>Temukan makanan favoritmu</small></div>
-  <div><b>02</b><strong>Isi pesanan</strong><small>Lengkapi data pemesanan</small></div>
-  <div><b>03</b><strong>Konfirmasi</strong><small>Pesanan dikonfirmasi admin</small></div>
-</section>
+    <div>
+      <b>02</b>
+      <strong>Isi pesanan</strong>
+      <small>Lengkapi data pemesanan</small>
+    </div>
+
+    <div>
+      <b>03</b>
+      <strong>Konfirmasi</strong>
+      <small>Pesanan dikonfirmasi admin</small>
+    </div>
+
+  </section>
+
 </main>
 
-  
+<!-- FOOTER -->
 <footer>
+
   <div class="footer-brand">
     <b>ACISELBITES</b>
     <span>GOOD FOOD, GOOD MOOD</span>
   </div>
 
   <div class="footer-links">
-    <a href="kritik-saran.html">Kritik & Saran</a>
+    <a href="kritik-saran.html">Kritik &amp; Saran</a>
   </div>
 
-  <span>© <span id="year"></span> ACISELBITES</span>
+  <span>
+    © <span id="year"></span> ACISELBITES
+  </span>
+
 </footer>
 
+<!-- FLOATING CART -->
+<button
+  id="open-cart"
+  class="floating-cart"
+  type="button"
+  hidden
+>
+  <span class="floating-cart-info">
+    <strong>Keranjang</strong>
+    <small>
+      <b id="cart-count">0</b> item dipilih
+    </small>
+  </span>
 
+  <span class="floating-cart-action">
+    <b id="floating-cart-total">Rp0</b>
+    <span>Lihat keranjang →</span>
+  </span>
+</button>
+
+<!-- CART DIALOG -->
 <dialog id="cart-dialog">
+
   <div class="dialog-head">
     <div>
       <p class="eyebrow">PESANANMU</p>
       <h2>Keranjang</h2>
     </div>
-    <button id="close-cart" class="close">✕</button>
+
+    <button id="close-cart" class="close" type="button">
+      ✕
+    </button>
   </div>
 
   <div id="cart-items"></div>
@@ -90,99 +173,187 @@
     <b id="cart-total">Rp0</b>
   </div>
 
+  <!-- CHECKOUT -->
   <form id="checkout">
-    <label>Nama pemesan
-      <input name="name" required maxlength="80" placeholder="Nama lengkap">
+
+    <label>
+      Nama pemesan
+      <input
+        name="name"
+        required
+        maxlength="80"
+        placeholder="Nama lengkap"
+      >
     </label>
 
-    <label>Nomor WhatsApp
-      <input name="phone" required inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx">
+    <label>
+      Nomor WhatsApp
+      <input
+        name="phone"
+        required
+        inputmode="tel"
+        maxlength="20"
+        placeholder="08xxxxxxxxxx"
+      >
     </label>
 
+    <!-- METODE PENERIMAAN -->
     <div class="fulfillment-section">
-      <label class="fulfillment-title">03 · METODE PENERIMAAN</label>
+
+      <label class="fulfillment-title">
+        03 · METODE PENERIMAAN
+      </label>
 
       <div class="fulfillment-options">
-        <button type="button" class="fulfillment-card active" data-value="Delivery">
+
+        <button
+          type="button"
+          class="fulfillment-card active"
+          data-value="Delivery"
+        >
           <span class="fulfillment-icon">🛵</span>
           <strong>Diantar</strong>
           <small>Pesanan dikirim ke alamat Anda</small>
         </button>
 
-        <button type="button" class="fulfillment-card" data-value="Pick up">
+        <button
+          type="button"
+          class="fulfillment-card"
+          data-value="Pick up"
+        >
           <span class="fulfillment-icon">🛍️</span>
           <strong>Ambil sendiri</strong>
           <small>Ambil pesanan langsung di toko</small>
         </button>
+
       </div>
 
       <select name="fulfillment" id="fulfillment" hidden>
         <option value="Delivery" selected>Diantar</option>
         <option value="Pick up">Ambil sendiri</option>
       </select>
+
     </div>
 
+    <!-- ALAMAT PENGANTARAN -->
     <div id="delivery-fields">
-      <label>Alamat lengkap pengantaran
-        <textarea id="address" name="address" rows="3" maxlength="500" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan"></textarea>
+
+      <label>
+        Alamat lengkap pengantaran
+        <textarea
+          id="address"
+          name="address"
+          rows="3"
+          maxlength="500"
+          placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan"
+        ></textarea>
       </label>
 
-      <label>Link lokasi Google Maps (opsional)
-        <input id="maps-url" name="maps_url" type="url" maxlength="2000" placeholder="Tempel link lokasi Google Maps">
+      <label>
+        Link lokasi Google Maps (opsional)
+        <input
+          id="maps-url"
+          name="maps_url"
+          type="url"
+          maxlength="2000"
+          placeholder="Tempel link lokasi Google Maps"
+        >
       </label>
 
       <p class="notice">
-        Untuk membagikan lokasi, buka Google Maps, pilih lokasi rumah, tekan Bagikan, lalu salin link dan tempel di atas.
-        <a href="https://www.google.com/maps" target="_blank" rel="noopener">Buka Google Maps</a>
+        Untuk membagikan lokasi, buka Google Maps,
+        pilih lokasi rumah, tekan Bagikan, lalu salin
+        link dan tempel di atas.
+
+        <a
+          href="https://www.google.com/maps"
+          target="_blank"
+          rel="noopener"
+        >
+          Buka Google Maps
+        </a>
       </p>
+
     </div>
 
-    <label>Catatan pesanan (opsional)
-      <textarea name="note" rows="2" maxlength="500" placeholder="Contoh: tidak pedas, tanpa saus"></textarea>
+    <!-- CATATAN -->
+    <label>
+      Catatan pesanan (opsional)
+      <textarea
+        name="note"
+        rows="2"
+        maxlength="500"
+        placeholder="Contoh: tidak pedas, tanpa saus"
+      ></textarea>
     </label>
 
-<!-- METODE PEMBAYARAN -->
-<div class="payment-section">
-  <label class="fulfillment-title">04 · METODE PEMBAYARAN</label>
+    <!-- METODE PEMBAYARAN -->
+    <div class="payment-section">
 
-  <div id="payment-options" class="payment-options">
-    <p class="notice">Memuat metode pembayaran...</p>
-  </div>
+      <label class="fulfillment-title">
+        04 · METODE PEMBAYARAN
+      </label>
 
-  <input
-    type="hidden"
-    id="payment-method"
-    name="payment_method_id"
-    required
-  >
+      <div id="payment-options" class="payment-options">
+        <p class="notice">
+          Memuat metode pembayaran...
+        </p>
+      </div>
 
-  <div id="payment-detail" class="payment-detail" hidden></div>
+      <input
+        type="hidden"
+        id="payment-method"
+        name="payment_method_id"
+        required
+      >
 
-  <label>
-    Bukti pembayaran
-    <input
-      type="file"
-      id="payment-proof"
-      accept="image/jpeg,image/png,image/webp,application/pdf"
-      required
-    >
-    <small>Format JPG, PNG, WEBP atau PDF. Maksimal 5 MB.</small>
-  </label>
-</div>
+      <div
+        id="payment-detail"
+        class="payment-detail"
+        hidden
+      ></div>
 
-    <button class="submit" type="submit">Buat pesanan</button>
+      <!-- BUKTI PEMBAYARAN -->
+      <label>
+        Bukti pembayaran
+
+        <input
+          type="file"
+          id="payment-proof"
+          accept="image/jpeg,image/png,image/webp,application/pdf"
+          required
+        >
+
+        <small>
+          Format JPG, PNG, WEBP atau PDF.
+          Maksimal 5 MB.
+        </small>
+      </label>
+
+    </div>
+
+    <!-- SUBMIT -->
+    <button class="submit" type="submit">
+      Buat pesanan
+    </button>
 
     <p class="notice">
-      Pesanan akan disimpan dan menunggu konfirmasi admin ACISELBITES.
-      Ongkos kirim ditentukan admin. Pesanan Pick up tidak dikenakan ongkos kirim.
+      Pesanan akan disimpan dan menunggu konfirmasi
+      admin ACISELBITES. Ongkos kirim ditentukan admin.
+      Pesanan Pick up tidak dikenakan ongkos kirim.
     </p>
+
   </form>
+
 </dialog>
 
+<!-- TOAST -->
 <div id="toast" class="toast" role="status"></div>
 
+<!-- SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+
 </body>
 </html>
