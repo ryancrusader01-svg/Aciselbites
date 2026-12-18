@@ -309,6 +309,201 @@
 
       </section>
 
+      <!-- PENGATURAN ADD-ON PRODUK -->
+      <section class="panel" id="addon-panel">
+
+        <h2>Pengaturan Add-on Produk</h2>
+
+        <p>
+          Atur pilihan tambahan untuk setiap produk.
+        </p>
+
+        <label for="addon-product-select">
+          Pilih Produk
+        </label>
+
+        <select id="addon-product-select">
+          <option value="">Pilih produk terlebih dahulu</option>
+        </select>
+
+        <div id="addon-management" hidden>
+
+          <hr>
+
+          <h3>Tambah Grup Pilihan</h3>
+
+          <form id="addon-group-form">
+
+            <input
+              type="hidden"
+              id="addon-group-id"
+            >
+
+            <label>
+              Nama grup
+              <input
+                type="text"
+                id="addon-group-name"
+                maxlength="80"
+                placeholder="Contoh: Tingkat Pedas"
+                required
+              >
+            </label>
+
+            <label>
+              Jenis pilihan
+              <select id="addon-group-type">
+                <option value="single">Pilih satu</option>
+                <option value="multiple">Pilih beberapa</option>
+              </select>
+            </label>
+
+            <label>
+              Minimal pilihan
+              <input
+                type="number"
+                id="addon-group-min"
+                min="0"
+                value="1"
+                required
+              >
+            </label>
+
+            <label>
+              Maksimal pilihan
+              <input
+                type="number"
+                id="addon-group-max"
+                min="1"
+                value="1"
+                placeholder="Kosongkan jika tidak dibatasi"
+              >
+            </label>
+
+            <label>
+              Urutan grup
+              <input
+                type="number"
+                id="addon-group-order"
+                min="0"
+                value="0"
+              >
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                id="addon-group-required"
+                checked
+              >
+              Grup wajib dipilih
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                id="addon-group-active"
+                checked
+              >
+              Grup aktif
+            </label>
+
+            <button type="submit" id="save-addon-group">
+              Simpan Grup
+            </button>
+
+            <button type="button" id="cancel-addon-group" hidden>
+              Batal Edit
+            </button>
+
+            <p id="addon-group-message"></p>
+
+          </form>
+
+          <hr>
+
+          <h3>Tambah Pilihan Add-on</h3>
+
+          <form id="addon-option-form">
+
+            <input
+              type="hidden"
+              id="addon-option-id"
+            >
+
+            <label>
+              Grup pilihan
+              <select id="addon-option-group" required>
+                <option value="">Pilih grup</option>
+              </select>
+            </label>
+
+            <label>
+              Nama pilihan
+              <input
+                type="text"
+                id="addon-option-name"
+                maxlength="80"
+                placeholder="Contoh: Extra Pedas"
+                required
+              >
+            </label>
+
+            <label>
+              Harga tambahan
+              <input
+                type="number"
+                id="addon-option-price"
+                min="0"
+                step="1"
+                value="0"
+                required
+              >
+            </label>
+
+            <label>
+              Urutan pilihan
+              <input
+                type="number"
+                id="addon-option-order"
+                min="0"
+                value="0"
+              >
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                id="addon-option-active"
+                checked
+              >
+              Pilihan aktif
+            </label>
+
+            <button type="submit" id="save-addon-option">
+              Simpan Pilihan
+            </button>
+
+            <button type="button" id="cancel-addon-option" hidden>
+              Batal Edit
+            </button>
+
+            <p id="addon-option-message"></p>
+
+          </form>
+
+          <hr>
+
+          <h3>Daftar Grup dan Pilihan</h3>
+
+          <div id="addon-groups-list">
+            <p>Pilih produk untuk melihat add-on.</p>
+          </div>
+
+        </div>
+
+      </section>
+
     </section>
 
   </main>
