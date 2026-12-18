@@ -16,6 +16,7 @@
       ACISELBITES
       <small>ADMIN PANEL</small>
     </a>
+
     <button id="logout-button" type="button" hidden>
       Keluar
     </button>
@@ -58,13 +59,78 @@
     <section id="dashboard-panel" hidden>
 
       <h1>Dashboard ACISELBITES</h1>
+
       <p>
         Selamat datang,
         <span id="account-name"></span>
       </p>
 
+      <!-- PENGATURAN TOKO -->
+      <section class="panel">
+        <h2>Pengaturan Toko</h2>
+
+        <p>Kelola identitas visual toko ACISELBITES.</p>
+
+        <form id="store-logo-form">
+
+          <label for="store-logo">
+            Upload Logo Toko
+          </label>
+
+          <input
+            type="file"
+            id="store-logo"
+            accept="image/png,image/jpeg,image/webp"
+          >
+
+          <p>
+            Format: PNG, JPG, atau WEBP.
+            Maksimal ukuran 5 MB.
+          </p>
+
+          <!-- LOGO SAAT INI -->
+          <div>
+            <h3>Logo Saat Ini</h3>
+
+            <img
+              id="current-store-logo"
+              alt="Logo ACISELBITES saat ini"
+              hidden
+              style="max-width:180px;max-height:180px;object-fit:contain;"
+            >
+
+            <p id="no-store-logo">
+              Belum ada logo toko.
+            </p>
+          </div>
+
+          <!-- PREVIEW LOGO BARU -->
+          <div>
+            <h3>Preview Logo Baru</h3>
+
+            <img
+              id="store-logo-preview"
+              alt="Pratinjau logo baru"
+              hidden
+              style="max-width:180px;max-height:180px;object-fit:contain;"
+            >
+          </div>
+
+          <button
+            id="save-store-logo"
+            type="submit"
+          >
+            Simpan Logo
+          </button>
+
+          <p id="store-logo-message"></p>
+
+        </form>
+      </section>
+
       <!-- STATISTIK -->
       <div class="stats">
+
         <div>
           Total produk:
           <b id="total-products">0</b>
@@ -79,10 +145,12 @@
           Stok habis:
           <b id="out-products">0</b>
         </div>
+
       </div>
 
       <!-- FORM PRODUK -->
       <section class="panel">
+
         <h2>Tambah / Edit Produk</h2>
 
         <form id="product-form">
@@ -116,6 +184,7 @@
               id="product-price"
               type="number"
               min="0"
+              step="1"
               required
             >
           </label>
@@ -126,6 +195,7 @@
               id="product-stock"
               type="number"
               min="0"
+              step="1"
               required
             >
           </label>
@@ -145,10 +215,9 @@
           <input
             type="file"
             id="product-image"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
           >
 
-          <!-- PREVIEW FOTO -->
           <img
             id="image-preview"
             alt="Pratinjau foto produk"
@@ -173,6 +242,7 @@
               type="number"
               value="0"
               min="0"
+              step="1"
             >
           </label>
 
@@ -203,10 +273,12 @@
           <p id="product-message"></p>
 
         </form>
+
       </section>
 
       <!-- DAFTAR PRODUK -->
       <section class="panel">
+
         <h2>Daftar Produk</h2>
 
         <button
@@ -217,6 +289,7 @@
         </button>
 
         <div class="table-wrap">
+
           <table>
             <thead>
               <tr>
@@ -229,11 +302,15 @@
             </thead>
 
             <tbody id="product-rows"></tbody>
+
           </table>
+
         </div>
+
       </section>
 
     </section>
+
   </main>
 
   <!-- SUPABASE -->
