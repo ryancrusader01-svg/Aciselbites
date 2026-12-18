@@ -3,7 +3,6 @@
   "use strict";
 
   const config = window.ACISELBITES_CONFIG || {};
-
   const wa = String(config.whatsappNumber || "").replace(/\D/g, "");
 
   const supabase = window.supabase.createClient(
@@ -20,9 +19,6 @@
   let category = "Semua";
   let submitting = false;
   let toastTimer;
-
-  // Menyimpan pesanan yang sudah dibuat tetapi
-  // proses bukti pembayarannya belum selesai.
   let pendingCheckout = null;
 
   const money = n =>
@@ -190,7 +186,6 @@
 
     if (method.payment_type === "qris_manual") {
       if (method.image_path) {
-        // image_path berisi URL publik dari bucket payment_assets.
         detail += `
           <img
             class="qris-image"
@@ -238,24 +233,20 @@
       `)
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
-    console.log("PRODUCT DATA:", data);
-console.log("PRODUCT ERROR:", error);
 
     if (error) {
-  console.error("Supabase products:", error);
+      console.error("Supabase products:", error);
 
-  $("products").innerHTML = `
-    <div class="empty">
-      <strong>Gagal memuat katalog</strong><br>
-      Kode: ${escapeHTML(error.code || "-")}<br>
-      Pesan: ${escapeHTML(error.message || "-")}<br>
-      Detail: ${escapeHTML(error.details || "-")}<br>
-      Hint: ${escapeHTML(error.hint || "-")}
-    </div>
-  `;
+      $("products").innerHTML = `
+        <div class="empty">
+          <strong>Katalog belum dapat dimuat.</strong><br>
+          Silakan periksa koneksi internet dan coba muat ulang halaman.
+        </div>
+      `;
 
-  return;
-}
+      return;
+    }
+
     products = data || [];
 
     render();
@@ -336,7 +327,7 @@ console.log("PRODUCT ERROR:", error);
   }
 
   // =====================================================
-  // KERANJANG
+  // KERANJANG DAN FLOATING CART
   // =====================================================
 
   function totals() {
@@ -354,8 +345,25 @@ console.log("PRODUCT ERROR:", error);
       }
     }
 
+    // Jumlah item di floating cart
     $("cart-count").textContent = count;
+
+    // Subtotal di dialog keranjang
     $("cart-total").textContent = money(total);
+
+    // Subtotal di floating cart
+    const floatingTotal = $("floating-cart-total");
+
+    if (floatingTotal) {
+      floatingTotal.textContent = money(total);
+    }
+
+    // Floating cart muncul hanya jika ada barang
+    const floatingCart = $("open-cart");
+
+    if (floatingCart) {
+      floatingCart.hidden = count === 0;
+    }
 
     return { count, total };
   }
@@ -727,10 +735,8 @@ console.log("PRODUCT ERROR:", error);
         uploadError
       );
 
-      // Tetap lanjutkan RPC.
-      // Jika file sebenarnya sudah berhasil tersimpan
-      // tetapi respons upload gagal diterima, RPC dapat
-      // memeriksa keberadaan file tersebut di server.
+      // RPC tetap dicoba. Server akan menentukan
+      // apakah file bukti pembayaran tersedia dan valid.
     }
 
     const { data: paymentResult, error: paymentError } =
@@ -957,9 +963,8 @@ console.log("PRODUCT ERROR:", error);
 
           checkout = await createOrder(validated);
 
-          // Simpan segera setelah pesanan berhasil dibuat.
-          // Jika tahap berikutnya gagal, percobaan ulang
-          // akan menggunakan order_id yang sama.
+          // Simpan pesanan agar percobaan ulang tidak
+          // membuat pesanan baru.
           pendingCheckout = checkout;
         }
 
