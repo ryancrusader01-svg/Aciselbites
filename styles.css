@@ -325,4 +325,99 @@
 .brand-logo:not([hidden]) + #brand-fallback {
   display: none;
 }
+/* ==================================
+   ACISELBITES - HEADER WORDMARK
+================================== */
 
+.brand {
+  gap: 0;
+  letter-spacing: 0;
+}
+
+.brand-name {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -1.3px;
+  color: #493426;
+}
+
+/* ==================================
+   ACISELBITES - HERO LOGO
+================================== */
+
+.hero-logo {
+  width: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+  background: transparent;
+}
+
+.hero-logo .store-logo {
+  width: 100%;
+  max-width: 360px;
+  height: 360px;
+  object-fit: contain;
+  border-radius: 0;
+  flex-shrink: 1;
+}
+
+.hero-logo .store-logo[hidden],
+.hero-logo-fallback[hidden] {
+  display: none !important;
+}
+
+.hero-logo-fallback {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  font-weight: 700;
+  font-style: italic;
+  color: #493426;
+}
+
+/* ==================================
+   MOBILE
+================================== */
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-top: 30px;
+  }
+
+  .hero-logo {
+    min-height: 0;
+    height: 180px;
+    margin-top: 5px;
+  }
+
+  .hero-logo .store-logo {
+    width: 180px;
+    height: 180px;
+  }
+
+  .hero-logo-fallback {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-name {
+    font-size: 24px;
+  }
+
+  .hero-logo {
+    height: 150px;
+  }
+
+  .hero-logo .store-logo {
+    width: 150px;
+    height: 150px;
+  }
+}
