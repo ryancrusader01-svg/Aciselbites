@@ -242,16 +242,20 @@
 console.log("PRODUCT ERROR:", error);
 
     if (error) {
-      console.error("Supabase products:", error);
+  console.error("Supabase products:", error);
 
-      $("products").innerHTML =
-        '<div class="empty">Katalog belum dapat dimuat. Silakan coba lagi.</div>';
+  $("products").innerHTML = `
+    <div class="empty">
+      <strong>Gagal memuat katalog</strong><br>
+      Kode: ${escapeHTML(error.code || "-")}<br>
+      Pesan: ${escapeHTML(error.message || "-")}<br>
+      Detail: ${escapeHTML(error.details || "-")}<br>
+      Hint: ${escapeHTML(error.hint || "-")}
+    </div>
+  `;
 
-      toast("Gagal menghubungkan katalog.");
-
-      return;
-    }
-
+  return;
+}
     products = data || [];
 
     render();
