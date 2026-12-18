@@ -26,6 +26,9 @@
   const $ = id => document.getElementById(id);
 
   let products = [];
+  let addonGroups = [];
+  let addonOptions = [];
+  let selectedAddonProductId = "";
   let currentLogoPath = null;
   let productPreviewUrl = null;
   let logoPreviewUrl = null;
@@ -225,7 +228,7 @@
       if (error) throw error;
 
       products = data || [];
-
+      populateAddonProductSelect();
       $("total-products").textContent = products.length;
 
       $("active-products").textContent =
@@ -858,7 +861,576 @@
   });
 
   // ==========================================
-  // 13. TOMBOL LAINNYA
+  // 13. PENGELOLAAN ADD-ON PRODUK
+  // ==========================================
+
+  function populateAddonProductSelect() {
+    const select = $("addon-product-select");
+
+    if (!select) return;
+
+    const previousValue = selectedAddonProductId;
+
+    select.innerHTML =
+      '<option value="">Pilih produk terlebih dahulu</option>' +
+      products.map(p => `
+        <option value="${escapeHTML(p.id)}">
+          ${escapeHTML(p.name)}
+        </option>
+      `).join("");
+
+    if (products.some(p => String(p.id) === previousValue)) {
+      select.value = previousValue;
+    } else {
+      selectedAddonProductId = "";
+      select.value = "";
+    }
+  }
+
+  function resetAddonGroupForm() {
+    $("addon-group-form").reset();
+    $("addon-group-id").value = "";
+    $("addon-group-type").value = "single";
+    $("addon-group-min").value = "1";
+    $("addon-group-max").value = "1";
+    $("addon-group-order").value = "0";
+    $("addon-group-required").checked = true;
+    $("addon-group-active").checked = true;
+
+    $("save-addon-group").textContent = "Simpan Grup";
+    $("cancel-addon-group").hidden = true;
+  }
+
+  function resetAddonOptionForm() {
+    $("addon-option-form").reset();
+    $("addon-option-id").value = "";
+    $("addon-option-price").value = "0";
+    $("addon-option-order").value = "0";
+    $("addon-option-active").checked = true;
+
+    $("save-addon-option").textContent = "Simpan Pilihan";
+    $("cancel-addon-option").hidden = true;
+  }
+
+  async function loadAddonSettings(productId) {
+    if (!productId) return;
+
+    const list = $("addon-groups-list");
+
+    list.innerHTML = "<p>Memuat pengaturan add-on...</p>";
+
+    try {
+      const { data: groups, error: groupError } = await db
+        .from("product_addon_groups")
+        .select("*")
+        .eq("product_id", productId)
+        .order("sort_order", { ascending: true });
+
+      if (groupError) throw groupError;
+
+      const { data: options, error: optionError } = await db
+        .from("product_addons")
+        .select("*")
+        .eq("product_id", productId)
+        .order("sort_order", { ascending: true });
+
+      if (optionError) throw optionError;
+
+      addonGroups = groups || [];
+      addonOptions = options || [];
+
+      renderAddonGroups();
+
+      const groupSelect = $("addon-option-group");
+
+      groupSelect.innerHTML =
+        '<option value="">Pilih grup</option>' +
+        addonGroups.map(group => `
+          <option value="${escapeHTML(group.id)}">
+            ${escapeHTML(group.name)}
+          </option>
+        `).join("");
+
+    } catch (error) {
+      console.error("Gagal memuat add-on:", error);
+
+      list.innerHTML = "<p>Gagal memuat pengaturan add-on.</p>";
+
+      showMessage(
+        "addon-group-message",
+        getErrorMessage(error),
+        true
+      );
+    }
+  }
+
+  function renderAddonGroups() {
+    const list = $("addon-groups-list");
+
+    if (!addonGroups.length) {
+      list.innerHTML = "<p>Belum ada grup pilihan untuk produk ini.</p>";
+      return;
+    }
+
+    list.innerHTML = addonGroups.map(group => {
+      const options = addonOptions.filter(
+        option => String(option.addon_group_id) === String(group.id)
+      );
+
+      return `
+        <div class="addon-group-card">
+
+          <h3>${escapeHTML(group.name)}</h3>
+
+          <p>
+            Jenis: ${group.selection_type === "single"
+              ? "Pilih satu"
+              : "Pilih beberapa"}
+          </p>
+
+          <p>
+            Minimal: ${group.min_select}
+            |
+            Maksimal: ${group.max_select ?? "Tidak dibatasi"}
+          </p>
+
+          <p>
+            Status: ${group.is_active ? "Aktif" : "Nonaktif"}
+            |
+            ${group.is_required ? "Wajib" : "Opsional"}
+          </p>
+
+          <div class="addon-option-actions">
+            <button
+              type="button"
+              data-edit-addon-group="${escapeHTML(group.id)}"
+            >Edit Grup</button>
+
+            <button
+              type="button"
+              data-toggle-addon-group="${escapeHTML(group.id)}"
+            >${group.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
+          </div>
+
+          <hr>
+
+          <strong>Daftar pilihan:</strong>
+
+          ${options.length
+            ? options.map(option => `
+              <div class="addon-option-row">
+
+                <div>
+                  <strong>${escapeHTML(option.name)}</strong>
+                  <br>
+                  ${money(option.price)}
+                  <br>
+                  <small>
+                    ${option.is_active ? "Aktif" : "Nonaktif"}
+                  </small>
+                </div>
+
+                <div class="addon-option-actions">
+
+                  <button
+                    type="button"
+                    data-edit-addon-option="${escapeHTML(option.id)}"
+                  >Edit</button>
+
+                  <button
+                    type="button"
+                    data-toggle-addon-option="${escapeHTML(option.id)}"
+                  >${option.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
+
+                </div>
+
+              </div>
+            `).join("")
+            : "<p>Belum ada pilihan.</p>"
+          }
+
+        </div>
+      `;
+    }).join("");
+  }
+
+  // PILIH PRODUK UNTUK MENGATUR ADD-ON
+
+  $("addon-product-select").addEventListener("change", async event => {
+    selectedAddonProductId = event.target.value;
+
+    const management = $("addon-management");
+
+    resetAddonGroupForm();
+    resetAddonOptionForm();
+
+    if (!selectedAddonProductId) {
+      management.hidden = true;
+      addonGroups = [];
+      addonOptions = [];
+      $("addon-groups-list").innerHTML =
+        "<p>Pilih produk untuk melihat add-on.</p>";
+      return;
+    }
+
+    management.hidden = false;
+
+    await loadAddonSettings(selectedAddonProductId);
+  });
+
+  // SIMPAN GRUP ADD-ON
+
+
+$("addon-group-form").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!selectedAddonProductId) return;
+
+  const id = $("addon-group-id").value;
+  const selectionType = $("addon-group-type").value;
+  const required = $("addon-group-required").checked;
+
+  const minSelect = Number($("addon-group-min").value);
+  const maxValue = $("addon-group-max").value;
+  const maxSelect = maxValue === "" ? null : Number(maxValue);
+  const sortOrder = Number($("addon-group-order").value);
+
+  const payload = {
+    product_id: selectedAddonProductId,
+    name: $("addon-group-name").value.trim(),
+    selection_type: selectionType,
+    is_required: required,
+    min_select: minSelect,
+    max_select: maxSelect,
+    is_active: $("addon-group-active").checked,
+    sort_order: sortOrder
+  };
+
+  const invalid =
+    !payload.name ||
+    !["single", "multiple"].includes(selectionType) ||
+    !Number.isSafeInteger(minSelect) ||
+    minSelect < 0 ||
+    (required && minSelect < 1) ||
+    (maxSelect !== null &&
+      (!Number.isSafeInteger(maxSelect) ||
+       maxSelect < 1 ||
+       minSelect > maxSelect)) ||
+    (selectionType === "single" &&
+      (maxSelect !== 1 || minSelect > 1)) ||
+    !Number.isSafeInteger(sortOrder) ||
+    sortOrder < 0;
+
+  if (invalid) {
+    showMessage(
+      "addon-group-message",
+      "Periksa nama, jenis, minimal, maksimal, dan urutan pilihan.",
+      true
+    );
+    return;
+  }
+
+  const button = $("save-addon-group");
+  button.disabled = true;
+
+  try {
+    showMessage("addon-group-message", "Menyimpan grup...");
+
+    if (id) {
+  const existingGroup = addonGroups.find(
+    item =>
+      String(item.id) === String(id) &&
+      String(item.product_id) === String(selectedAddonProductId)
+  );
+
+  if (!existingGroup) {
+    showMessage(
+      "addon-group-message",
+      "Grup tidak ditemukan pada produk ini.",
+      true
+    );
+    return;
+  }
+}
+
+const result = id
+  ? await db
+      .from("product_addon_groups")
+      .update(payload)
+      .eq("id", id)
+      .eq("product_id", selectedAddonProductId)
+  : await db
+      .from("product_addon_groups")
+      .insert(payload);
+
+    if (result.error) throw result.error;
+
+    resetAddonGroupForm();
+
+    await loadAddonSettings(selectedAddonProductId);
+
+    showMessage(
+      "addon-group-message",
+      "Grup pilihan berhasil disimpan."
+    );
+
+  } catch (error) {
+    console.error("Gagal menyimpan grup:", error);
+
+    showMessage(
+      "addon-group-message",
+      getErrorMessage(error),
+      true
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+  // SIMPAN PILIHAN ADD-ON
+
+  
+$("addon-option-form").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!selectedAddonProductId) return;
+
+  const id = $("addon-option-id").value;
+  const groupId = $("addon-option-group").value;
+
+  const group = addonGroups.find(
+    item =>
+      String(item.id) === groupId &&
+      String(item.product_id) === String(selectedAddonProductId)
+  );
+
+  if (!group) {
+    showMessage(
+      "addon-option-message",
+      "Grup tidak valid atau bukan milik produk ini.",
+      true
+    );
+    return;
+  }
+
+  if (id) {
+    const existingOption = addonOptions.find(
+      item =>
+        String(item.id) === id &&
+        String(item.product_id) === String(selectedAddonProductId)
+    );
+
+    if (!existingOption) {
+      showMessage(
+        "addon-option-message",
+        "Pilihan add-on tidak ditemukan pada produk ini.",
+        true
+      );
+      return;
+    }
+  }
+
+  const payload = {
+    product_id: selectedAddonProductId,
+    addon_group_id: groupId,
+    name: $("addon-option-name").value.trim(),
+    price: Number($("addon-option-price").value),
+    sort_order: Number($("addon-option-order").value),
+    is_active: $("addon-option-active").checked
+  };
+
+  if (
+    !payload.name ||
+    !Number.isSafeInteger(payload.price) ||
+    payload.price < 0 ||
+    !Number.isSafeInteger(payload.sort_order) ||
+    payload.sort_order < 0
+  ) {
+    showMessage(
+      "addon-option-message",
+      "Periksa nama, harga, dan urutan pilihan.",
+      true
+    );
+    return;
+  }
+
+  const button = $("save-addon-option");
+  button.disabled = true;
+
+  try {
+    showMessage("addon-option-message", "Menyimpan pilihan...");
+
+    const result = id
+      ? await db
+          .from("product_addons")
+          .update(payload)
+          .eq("id", id)
+          .eq("product_id", selectedAddonProductId)
+      : await db
+          .from("product_addons")
+          .insert(payload);
+
+    if (result.error) throw result.error;
+
+    resetAddonOptionForm();
+
+    await loadAddonSettings(selectedAddonProductId);
+
+    showMessage(
+      "addon-option-message",
+      "Pilihan add-on berhasil disimpan."
+    );
+
+  } catch (error) {
+    console.error("Gagal menyimpan pilihan:", error);
+
+    showMessage(
+      "addon-option-message",
+      getErrorMessage(error),
+      true
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+  // EDIT DAN AKTIF/NONAKTIF GRUP SERTA PILIHAN
+
+$("addon-groups-list").addEventListener("click", async event => {
+  const target = event.target;
+
+  if (!target.closest || !selectedAddonProductId) return;
+
+  const editGroup = target.closest("[data-edit-addon-group]");
+  const toggleGroup = target.closest("[data-toggle-addon-group]");
+  const editOption = target.closest("[data-edit-addon-option]");
+  const toggleOption = target.closest("[data-toggle-addon-option]");
+
+  try {
+    if (editGroup) {
+      const group = addonGroups.find(
+        item =>
+          String(item.id) === editGroup.dataset.editAddonGroup &&
+          String(item.product_id) === String(selectedAddonProductId)
+      );
+
+      if (!group) return;
+
+      $("addon-group-id").value = group.id;
+      $("addon-group-name").value = group.name;
+      $("addon-group-type").value = group.selection_type;
+      $("addon-group-min").value = group.min_select;
+      $("addon-group-max").value = group.max_select ?? "";
+      $("addon-group-order").value = group.sort_order;
+      $("addon-group-required").checked = group.is_required;
+      $("addon-group-active").checked = group.is_active;
+
+      $("save-addon-group").textContent = "Simpan Perubahan";
+      $("cancel-addon-group").hidden = false;
+
+      $("addon-group-form").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
+      return;
+    }
+
+    if (toggleGroup) {
+      const group = addonGroups.find(
+        item =>
+          String(item.id) === toggleGroup.dataset.toggleAddonGroup &&
+          String(item.product_id) === String(selectedAddonProductId)
+      );
+
+      if (!group) return;
+
+      const { error } = await db
+        .from("product_addon_groups")
+        .update({ is_active: !group.is_active })
+        .eq("id", group.id)
+        .eq("product_id", selectedAddonProductId);
+
+      if (error) throw error;
+
+      await loadAddonSettings(selectedAddonProductId);
+      return;
+    }
+
+    if (editOption) {
+      const option = addonOptions.find(
+        item =>
+          String(item.id) === editOption.dataset.editAddonOption &&
+          String(item.product_id) === String(selectedAddonProductId)
+      );
+
+      if (!option) return;
+
+      $("addon-option-id").value = option.id;
+      $("addon-option-group").value = option.addon_group_id || "";
+      $("addon-option-name").value = option.name;
+      $("addon-option-price").value = option.price;
+      $("addon-option-order").value = option.sort_order;
+      $("addon-option-active").checked = option.is_active;
+
+      $("save-addon-option").textContent = "Simpan Perubahan";
+      $("cancel-addon-option").hidden = false;
+
+      $("addon-option-form").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
+      return;
+    }
+
+    if (toggleOption) {
+      const option = addonOptions.find(
+        item =>
+          String(item.id) === toggleOption.dataset.toggleAddonOption &&
+          String(item.product_id) === String(selectedAddonProductId)
+      );
+
+      if (!option) return;
+
+      const { error } = await db
+        .from("product_addons")
+        .update({ is_active: !option.is_active })
+        .eq("id", option.id)
+        .eq("product_id", selectedAddonProductId);
+
+      if (error) throw error;
+
+      await loadAddonSettings(selectedAddonProductId);
+    }
+
+  } catch (error) {
+    console.error("Gagal mengubah add-on:", error);
+
+    showMessage(
+      "addon-group-message",
+      getErrorMessage(error),
+      true
+    );
+  }
+});
+
+$("cancel-addon-group").addEventListener(
+  "click",
+  resetAddonGroupForm
+);
+
+$("cancel-addon-option").addEventListener(
+  "click",
+  resetAddonOptionForm
+);
+
+  // ==========================================
+  // 14. TOMBOL LAINNYA
   // ==========================================
 
   $("cancel-edit").addEventListener("click", resetForm);
@@ -866,7 +1438,7 @@
   $("refresh-products").addEventListener("click", loadProducts);
 
   // ==========================================
-  // 14. JALANKAN APLIKASI
+  // 15. JALANKAN APLIKASI
   // ==========================================
 
   checkLogin();
