@@ -6,8 +6,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8ef">
   <meta name="description" content="ACISELBITES — katalog makanan dan pemesanan online.">
+
   <title>ACISELBITES | Pesan Makanan</title>
+
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Floating cart -->
+  <style>
+    #open-cart[hidden] {
+      display: none !important;
+    }
+
+    #open-cart.floating-cart {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 20px;
+      z-index: 99999;
+      width: calc(100% - 32px);
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: #263d30;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.25);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    #open-cart .floating-cart-info,
+    #open-cart .floating-cart-action {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #open-cart .floating-cart-info small {
+      color: rgba(255,255,255,.75);
+    }
+
+    #open-cart .floating-cart-action {
+      text-align: right;
+    }
+
+    #open-cart .floating-cart-action span {
+      font-size: 12px;
+      color: rgba(255,255,255,.75);
+    }
+
+    body {
+      padding-bottom: 90px;
+    }
+
+    @media (max-width: 480px) {
+      #open-cart.floating-cart {
+        bottom: 14px;
+        padding: 14px 16px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -58,7 +121,6 @@
     </div>
 
     <div class="toolbar">
-
       <input
         id="search"
         type="search"
@@ -82,7 +144,6 @@
           Minuman
         </button>
       </div>
-
     </div>
 
     <div id="products" class="product-grid"></div>
